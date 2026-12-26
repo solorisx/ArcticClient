@@ -2,10 +2,12 @@ import datetime as dt
 import json
 from typing import Any
 
+import httpx
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
-from arcticlink import models
+from arcticlink import ResponseValidationError, models
+from arcticlink._http import parse_model
 from arcticlink._operations import ALL_OPERATIONS
 from arcticlink.models._base import ProtoDuration
 
@@ -96,6 +98,77 @@ def test_documented_and_actual_structure(
     parsed = model.model_validate(actual)
     assert parsed == model.model_validate(documented)
     assert parsed.model_extra == {}
+
+
+JSON_OPERATIONS = [
+    pytest.param(operation.response_model, operation.path, id=operation.path)
+    for operation in ALL_OPERATIONS
+    if operation.response_model is not type(None)
+]
+
+
+@pytest.mark.parametrize(("model", "path"), JSON_OPERATIONS)
+@pytest.mark.parametrize("content", [[{"date": "2026-03-02"}], {"id": "private"}, "private", None])
+def test_unknown_structure_is_rejected(
+    model: type[models.ResponseModel], path: str, content: object
+) -> None:
+    response = httpx.Response(200, json={"unfamiliar": content})
+    with pytest.raises(ResponseValidationError, match="none of the expected fields") as caught:
+        parse_model(response, model, path)
+    assert caught.value.payload == {"unfamiliar": content}
+    assert "private" not in str(caught.value)
+
+
+@pytest.mark.parametrize(
+    ("model", "payload"),
+    [
+        (models.AccountDataResponse, {"accountData": {"unfamiliar": 1}}),
+        (models.RouteResponse, {"userRoute": {"unfamiliar": 1}}),
+        (models.SportProfileCatalogResponse, {"catalog": {"unfamiliar": 1}}),
+        (models.ActivityListResponse, {"activities": {"unfamiliar": 1}}),
+    ],
+)
+def test_unknown_content_of_wrapper_is_rejected(
+    model: type[models.ResponseModel], payload: object
+) -> None:
+    with pytest.raises(ValidationError, match="none of the expected fields"):
+        model.model_validate(payload)
+
+
+@pytest.mark.parametrize(("model", "path"), JSON_OPERATIONS)
+def test_empty_response_is_accepted(model: type[models.ResponseModel], path: str) -> None:
+    assert parse_model(httpx.Response(200, json={}), model, path).model_extra == {}
+
+
+@pytest.mark.parametrize(
+    ("model", "payload"),
+    [
+        (models.AccountDataResponse, {"consents": None, "unfamiliar": 1}),
+        (models.UserDevices, {"devicesData": [], "unfamiliar": 1}),
+        (models.UserDevices, {"userDevicesData": {"unfamiliar": 2}, "unfamiliar": 1}),
+        (models.ErrorLogsPage, {"nextPageToken": "", "unfamiliar": 1}),
+        (models.MobileTelemetryPage, {"groups": None, "unfamiliar": 1}),
+        (models.TelemetryLogsPage, {"telemetryLogs": [], "unfamiliar": 1}),
+    ],
+)
+def test_additional_fields_are_accepted(
+    model: type[models.ResponseModel], payload: dict[str, object]
+) -> None:
+    parsed = model.model_validate(payload)
+    if isinstance(parsed, models.AccountDataResponse):
+        assert parsed.account_data is not None
+        assert parsed.account_data.model_extra == {"unfamiliar": 1}
+    else:
+        assert parsed.model_extra == {"unfamiliar": 1}
+
+
+def test_alternative_key_keeps_other_fields() -> None:
+    periods = [{"startTime": "2026-03-02T22:00:00"}]
+    parsed = models.TemperatureMeasurementsResponse.model_validate(
+        {"temperatureMeasurementPeriods": periods, "unfamiliar": {"a": 1}}
+    )
+    assert len(parsed.temperature_measurement_period) == 1
+    assert parsed.model_extra == {"unfamiliar": {"a": 1}}
 
 
 def test_models_are_immutable() -> None:

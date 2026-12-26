@@ -2,7 +2,7 @@
 
 from pydantic import Field
 
-from arcticlink.models._base import Items, OpenEnum, ResponseModel, UtcDatetime
+from arcticlink.models._base import Items, OpenEnum, ResponseModel, TopLevelResponse, UtcDatetime
 from arcticlink.models.common import DeviceReference
 
 
@@ -71,7 +71,7 @@ class UserDevicesData(ResponseModel):
     )
 
 
-class UserDevices(ResponseModel):
+class UserDevices(TopLevelResponse):
     """The user's devices. Response of ``GET /user-devices``."""
 
     devices_data: Items[Device] = Field(default_factory=list[Device])

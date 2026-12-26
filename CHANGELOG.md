@@ -22,6 +22,8 @@ follows [Semantic Versioning](https://semver.org/) as described in
 - `Token` treats an `expires_at` without a time zone as UTC, and rejects token types other than
   bearer.
 - The `iterate_…` methods of telemetry raise `ResponseValidationError` when page tokens form a cycle.
+- Account data, devices, routes, the sport profile catalogue and telemetry pages with an unknown
+  structure raise `ResponseValidationError` instead of looking empty.
 
 ### Security
 

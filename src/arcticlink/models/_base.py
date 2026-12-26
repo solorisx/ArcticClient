@@ -34,11 +34,31 @@ class ResponseModel(BaseModel):
     )
 
 
-class Envelope(ResponseModel):
+def _require_known_field(model: ResponseModel) -> None:
+    extra = model.model_extra or {}
+    if extra and not model.model_fields_set - extra.keys():
+        fields = type(model).model_fields.items()
+        expected = ", ".join(f"'{info.alias or name}'" for name, info in fields)
+        raise ValueError(f"none of the expected fields found, expected any of {expected}")
+
+
+class TopLevelResponse(ResponseModel):
+    """Object that is returned by an operation as a whole.
+
+    An object without any known field is rejected, because it would otherwise look like an empty
+    result.
+    """
+
+    @model_validator(mode="after")
+    def _reject_unknown_structure(self) -> Self:
+        _require_known_field(self)
+        return self
+
+
+class Envelope(TopLevelResponse):
     """Object that only wraps the actual content of a response.
 
-    The API often omits wrappers that Polar documents, so both forms are accepted. An object
-    without any known field is rejected, because it would otherwise look like an empty result.
+    The API often omits wrappers that Polar documents, so both forms are accepted.
     """
 
     wrapped_key: ClassVar[str]
@@ -57,13 +77,16 @@ class Envelope(ResponseModel):
             return cast("object", value)
         content = cast("dict[str, object]", value)
         for key in cls.alternative_keys & content.keys():
-            return {cls.wrapped_key: content[key]}
+            others = {name: item for name, item in content.items() if name != key}
+            return {**others, cls.wrapped_key: content[key]}
         return {cls.wrapped_key: content} if cls.content_is_object else content
 
     @model_validator(mode="after")
-    def _reject_unknown_structure(self) -> Self:
-        if self.model_extra and not self.model_fields_set - self.model_extra.keys():
-            raise ValueError(f"none of the expected fields found, expected '{self.wrapped_key}'")
+    def _reject_unknown_content(self) -> Self:
+        for name in type(self).model_fields:
+            content = getattr(self, name)
+            if isinstance(content, ResponseModel):
+                _require_known_field(content)
         return self
 
 

@@ -66,12 +66,15 @@ pass and record the tests or PR beside it.
   *Done:* `test_cyclic_pagination_is_reported`, `test_telemetry_pagination`,
   `test_iterations_remember_page_tokens_separately` and
   `test_telemetry_iteration_can_stop_early` in `tests/_async/test_resources.py`.
-- [ ] **Detect unknown response shapes.** Review [the base model](src/arcticlink/models/_base.py)
+- [x] **Detect unknown response shapes.** Review [the base model](src/arcticlink/models/_base.py)
   and the account, device, sport catalogue, route and three telemetry response types.
   Test a nonempty object containing only an unfamiliar field across all JSON operations.
   Reject unrecognizable data at the response boundary. Preserve extra fields, documented
   and observed wrapper variants, and legitimate empty responses. Verify the alternate
   temperature key preserves sibling fields.
+  *Done:* `test_unknown_structure_is_rejected`, `test_unknown_content_of_wrapper_is_rejected`,
+  `test_empty_response_is_accepted`, `test_additional_fields_are_accepted` and
+  `test_alternative_key_keeps_other_fields` in `tests/test_models.py`.
 - [ ] **Make serialization predictable.** After the wrapper fix, test all 23 fixtures with
   `model_dump_json()` followed by `model_validate_json()`, with and without aliases.
   Preserve account and route nesting, continuous samples, durations and non-finite
