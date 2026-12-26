@@ -35,9 +35,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/solorisx/ArcticClient"
-Issues = "https://github.com/solorisx/ArcticClient/issues"
-Changelog = "https://github.com/solorisx/ArcticClient/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/solorisx/arcticlink"
+Issues = "https://github.com/solorisx/arcticlink/issues"
+Changelog = "https://github.com/solorisx/arcticlink/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
