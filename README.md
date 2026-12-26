@@ -21,12 +21,12 @@ data, see [API coverage](https://github.com/solorisx/arcticlink/blob/main/docs/c
 
 ## Installation
 
-Python 3.12 or newer is required. The package is not on PyPI yet, so install it from GitHub:
+Python 3.12 or newer is required.
 
 ```shell
-uv add "arcticlink @ git+https://github.com/solorisx/arcticlink"
+uv add arcticlink
 # or
-pip install "arcticlink @ git+https://github.com/solorisx/arcticlink"
+pip install arcticlink
 ```
 
 ## Quick start
