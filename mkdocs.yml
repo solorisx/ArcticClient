@@ -1,6 +1,6 @@
 site_name: arcticlink
 site_description: Independent Python SDK for the Polar AccessLink Dynamic API v4
-repo_url: https://github.com/solorisx/ArcticClient
+repo_url: https://github.com/solorisx/arcticlink
 strict: true
 theme:
   name: material

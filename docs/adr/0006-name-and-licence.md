@@ -20,9 +20,9 @@ API.
 Section 7.4 of Polar's API agreement forbids using Polar's marks or product names "as a trademark or
 trade name" without written consent. Section 7.3 permits references that indicate interoperability.
 
-The package is therefore called **`arcticlink`**, both on PyPI and as an import. Polar and AccessLink
-appear only in descriptions, in the names of the client classes, which say which API they connect
-to, and in the name of the GitHub repository. The README contains a disclaimer.
+The project is therefore called **`arcticlink`** on PyPI, as an import and on GitHub. Polar and
+AccessLink appear only in descriptions and in the names of the client classes, which say which API
+they connect to. The README contains a disclaimer.
 
 `arcticlink` was not taken on PyPI in December 2026. QuickLogic has used "ArcticLink" for a family of
 semiconductor products. That is a different field, but no trademark search has been made.
