@@ -51,10 +51,11 @@ pass and record the tests or PR beside it.
   and a failed save is observable. Preserve single-refresh behavior and never retry a token POST.
   Cover asyncio and Trio, and keep the sync generator working.
   *Done:* `tests/test_token_save.py`, including cancellation by asyncio itself.
-- [ ] **Validate token and callback inputs.** In [oauth.py](src/arcticlink/oauth.py),
+- [x] **Validate token and callback inputs.** In [oauth.py](src/arcticlink/oauth.py),
   handle naive expirations during validation, reject conflicting or duplicate callback
   parameters, and reject unsupported token types before making a data request. Test
   persisted-token round trips, ordinary callbacks, rejected state and valid Bearer casing.
+  *Done:* the token and callback tests in `tests/test_oauth.py`.
 
 ### 3. Data integrity
 

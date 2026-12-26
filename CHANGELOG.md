@@ -19,6 +19,8 @@ follows [Semantic Versioning](https://semver.org/) as described in
 
 - A refreshed token is saved even if the task is cancelled in the meantime. Saving may take up to 30
   seconds; after that, `TimeoutError` is raised.
+- `Token` treats an `expires_at` without a time zone as UTC, and rejects token types other than
+  bearer.
 
 ### Security
 
@@ -26,3 +28,4 @@ follows [Semantic Versioning](https://semver.org/) as described in
   contain personal data. It is still available as `api_message`, `error` and `description`.
 - An access token with characters that do not fit into a header, such as a trailing line break, raises
   `InvalidRequestError` instead of an exception that contains the token.
+- `parse_authorization_response` rejects redirects with repeated or conflicting parameters.

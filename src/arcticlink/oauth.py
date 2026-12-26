@@ -5,10 +5,10 @@ import hmac
 import secrets
 from collections.abc import Iterable
 from enum import StrEnum
-from typing import Final, Self
+from typing import Annotated, Final, Self
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, ValidationError
 
 from arcticlink._http import describe_oauth_error
 from arcticlink.errors import (
@@ -17,6 +17,7 @@ from arcticlink.errors import (
     ResponseValidationError,
     StateMismatchError,
 )
+from arcticlink.models._base import UtcDatetime
 
 AUTHORIZE_URL: Final = "https://auth.polar.com/oauth/authorize"
 TOKEN_URL: Final = "https://auth.polar.com/oauth/token"  # noqa: S105
@@ -46,19 +47,30 @@ class Scope(StrEnum):
     USER_SUBSCRIPTION_READ = "user_subscription:read"
 
 
+def _require_bearer(value: str) -> str:
+    if value.lower() != "bearer":
+        raise ValueError("only bearer tokens are supported")
+    return value
+
+
+_TokenType = Annotated[str, AfterValidator(_require_bearer)]
+
+
 class Token(BaseModel):
     """Access and refresh token of one user.
 
     The secrets are left out of ``repr``. Serialise with ``model_dump_json`` and restore with
     ``Token.model_validate_json`` to persist a token; store the result like a password.
+
+    Only bearer tokens are supported. If ``expires_at`` has no time zone, it is assumed to be UTC.
     """
 
     model_config = ConfigDict(frozen=True, hide_input_in_errors=True)
 
     access_token: str = Field(repr=False, min_length=1)
     refresh_token: str | None = Field(default=None, repr=False)
-    token_type: str = "bearer"  # noqa: S105
-    expires_at: dt.datetime | None = None
+    token_type: _TokenType = "bearer"  # noqa: S105
+    expires_at: UtcDatetime | None = None
     scope: str | None = None
 
     @property
@@ -108,7 +120,7 @@ class _TokenResponse(BaseModel):
 
     access_token: str = Field(min_length=1)
     refresh_token: str | None = None
-    token_type: str = "bearer"  # noqa: S105
+    token_type: _TokenType = "bearer"  # noqa: S105
     expires_in: int | None = Field(default=None, ge=0, le=10 * 365 * 24 * 3600)
     scope: str | None = None
 
@@ -143,22 +155,29 @@ def parse_authorization_response(url: str, *, expected_state: str) -> str:
         expected_state: The ``state`` that was used to build the authorisation URL.
 
     Raises:
-        StateMismatchError: If ``state`` is missing or different.
+        StateMismatchError: If ``state`` is missing, repeated or different.
         OAuthError: If the user denied access or the request was invalid.
-        InvalidRequestError: If the URL contains no authorisation code.
+        InvalidRequestError: If the URL contains no authorisation code, or is ambiguous because it
+            repeats a parameter or contains both a code and an error.
 
     """
-    query = parse_qs(urlsplit(url).query)
-    state = query.get("state", [""])[0]
+    query = parse_qs(urlsplit(url).query, keep_blank_values=True)
+    states = query.get("state", [])
+    state = states[0] if len(states) == 1 else ""
     if not expected_state or not hmac.compare_digest(state.encode(), expected_state.encode()):
         raise StateMismatchError("The state of the authorisation response does not match")
-    if error := query.get("error", [""])[0]:
+    if any(len(query.get(name, [])) > 1 for name in ("code", "error", "error_description")):
+        raise InvalidRequestError("The authorisation response contains a parameter more than once")
+    error = query.get("error", [""])[0]
+    code = query.get("code", [""])[0]
+    if error and code:
+        raise InvalidRequestError("The authorisation response contains both a code and an error")
+    if error:
         raise OAuthError(
             describe_oauth_error("Authorisation failed", error),
             error=error,
-            description=query.get("error_description", [None])[0],
+            description=query.get("error_description", [""])[0] or None,
         )
-    code = query.get("code", [""])[0]
     if not code:
         raise InvalidRequestError("The authorisation response contains no code")
     return code
