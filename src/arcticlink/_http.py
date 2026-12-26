@@ -5,11 +5,13 @@ import random
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from email.utils import parsedate_to_datetime
+from functools import cache
 from importlib.metadata import version
 from typing import Final, cast
 
 import httpx
 from pydantic import ValidationError
+from pydantic_core import InitErrorDetails, PydanticCustomError
 
 from arcticlink import errors
 from arcticlink.models import ResponseModel
@@ -17,6 +19,21 @@ from arcticlink.models import ResponseModel
 __version__: Final = version("arcticlink")
 DEFAULT_TIMEOUT: Final = httpx.Timeout(30.0, connect=10.0)
 _MAX_API_MESSAGE_LENGTH: Final = 500
+_OAUTH_ERROR_CODES: Final = frozenset(
+    {
+        "access_denied",
+        "invalid_client",
+        "invalid_grant",
+        "invalid_request",
+        "invalid_scope",
+        "server_error",
+        "temporarily_unavailable",
+        "unauthorized_client",
+        "unsupported_grant_type",
+        "unsupported_response_type",
+    }
+)
+"""Codes defined by RFC 6749. Only these are repeated in messages."""
 
 type QueryParams = Mapping[str, str | list[str]]
 
@@ -95,6 +112,21 @@ def user_agent(application: str | None) -> str:
     return f"{application} {sdk}" if application else sdk
 
 
+def bearer(token: str) -> str:
+    """Return the ``Authorization`` header for an access token.
+
+    Raises:
+        InvalidRequestError: If the token cannot be sent. Otherwise, httpx would raise an exception
+            that contains it.
+
+    """
+    if not token or not token.isascii() or not token.isprintable() or " " in token:
+        raise errors.InvalidRequestError(
+            "The access token is empty or contains characters that are not allowed in a header"
+        )
+    return f"Bearer {token}"
+
+
 def decode_json(response: httpx.Response) -> object:
     """Decode JSON.
 
@@ -113,6 +145,37 @@ def string_field(payload: object, key: str) -> str | None:
     return value[:_MAX_API_MESSAGE_LENGTH] if isinstance(value, str) and value else None
 
 
+@cache
+def _field_names() -> frozenset[str]:
+    names: set[str] = set()
+    pending: list[type[ResponseModel]] = [ResponseModel]
+    while pending:
+        model = pending.pop()
+        pending.extend(model.__subclasses__())
+        for name, info in model.model_fields.items():
+            names.update({name, info.alias or name})
+    return frozenset(names)
+
+
+def _without_unknown_keys(exc: ValidationError) -> ValidationError:
+    """Replace keys that are not field names, because they are data sent by the API."""
+    details: list[InitErrorDetails] = []
+    for error in exc.errors(include_url=False):
+        location = tuple(
+            part if isinstance(part, int) or part in _field_names() else "*"
+            for part in error["loc"]
+        )
+        # The original type and context would be equivalent, but not all types can be recreated.
+        details.append(
+            InitErrorDetails(
+                type=PydanticCustomError(error["type"], error["msg"]),  # pyright: ignore[reportArgumentType]
+                loc=location,
+                input=error["input"],
+            )
+        )
+    return ValidationError.from_exception_data(exc.title, details, hide_input=True)
+
+
 def parse_model[ModelT: ResponseModel](
     response: httpx.Response, model: type[ModelT], path: str
 ) -> ModelT:
@@ -126,9 +189,10 @@ def parse_model[ModelT: ResponseModel](
     try:
         return model.model_validate(payload)
     except ValidationError as exc:
-        raise errors.ResponseValidationError(
-            f"GET {path} returned an unexpected structure: {exc}", payload=payload
-        ) from exc
+        cause = _without_unknown_keys(exc)
+    raise errors.ResponseValidationError(
+        f"GET {path} returned an unexpected structure: {cause}", payload=payload
+    ) from cause
 
 
 def api_error(response: httpx.Response, path: str) -> errors.APIError:
@@ -140,8 +204,6 @@ def api_error(response: httpx.Response, path: str) -> errors.APIError:
     except ValueError:
         api_message = None
     message = f"GET {path} failed with status {status}"
-    if api_message:
-        message = f"{message}: {api_message}"
     if status == 429:
         return errors.RateLimitError(
             message,
@@ -167,6 +229,11 @@ def transport_error(exc: httpx.RequestError, target: str) -> errors.TransportErr
     return errors.TransportError(f"{target} failed ({type(exc).__name__})")
 
 
+def describe_oauth_error(message: str, error: str | None) -> str:
+    """Append an error code to a message, unless it is not a standard one and may contain data."""
+    return f"{message}: {error}" if error in _OAUTH_ERROR_CODES else message
+
+
 def oauth_error(response: httpx.Response) -> errors.OAuthError:
     """Create the exception that describes an error of the token endpoint."""
     try:
@@ -176,7 +243,5 @@ def oauth_error(response: httpx.Response) -> errors.OAuthError:
     error = string_field(payload, "error")
     description = string_field(payload, "error_description")
     status = response.status_code
-    message = f"The token endpoint answered with status {status}"
-    if error:
-        message = f"{message}: {error}"
+    message = describe_oauth_error(f"The token endpoint answered with status {status}", error)
     return errors.OAuthError(message, error=error, description=description, status_code=status)

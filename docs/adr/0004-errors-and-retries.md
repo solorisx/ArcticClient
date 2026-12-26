@@ -11,8 +11,11 @@ rejected by the short limit still count towards the long one. `Retry-After` is n
 
 - All exceptions derive from `AccessLinkError`. httpx and pydantic exceptions are only visible as
   `__cause__`.
-- Messages contain neither secrets nor user data, only the error message sent by the API. `ResponseValidationError.payload` holds the
-  data for debugging, except for token responses.
+- Messages contain neither secrets nor text sent by a server, because it may repeat user data. The
+  only exception are the error codes defined by RFC 6749. `APIError.api_message`,
+  `OAuthError.error` and `.description` hold the original text, and `ResponseValidationError.payload`
+  the data, except for token responses.
+- In the pydantic exception, keys that are not field names are replaced with `*`.
 - Data requests are `GET` and safe to repeat. They are retried twice after transport failures and
   500, 502, 503 or 504, with exponential backoff and full jitter.
 - `Retry-After` takes precedence. If it exceeds 60 seconds, the error is raised, so that the

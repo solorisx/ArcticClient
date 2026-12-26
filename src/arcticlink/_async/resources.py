@@ -43,7 +43,7 @@ class AsyncTrainingSessions(_AsyncResource):
     ) -> AsyncGenerator[m.TrainingSession, None]:
         """Yield training sessions as they are loaded.
 
-        Same as :meth:`list`, but keeps only one batch in memory and lets you stop early. If you
+        Same as [`list`][], but keeps only one batch in memory and lets you stop early. If you
         do, close the generator, for example with ``contextlib.aclosing``.
         """
         requested = _check_features(f.TrainingSessionFeature, features)
@@ -103,7 +103,7 @@ class AsyncActivity(_AsyncResource):
     async def iterate(
         self, start: dt.date, end: dt.date, *, features: Iterable[f.ActivityFeature] = ()
     ) -> AsyncGenerator[m.ActivityDay, None]:
-        """Yield activity days as they are loaded. See :meth:`list`."""
+        """Yield activity days as they are loaded. See [`list`][]."""
         requested = _check_features(f.ActivityFeature, features)
         for params in window_params(ops.ACTIVITY.range_limit, start, end, requested):
             page = await self._session.get(ops.ACTIVITY, params)
@@ -134,7 +134,7 @@ class AsyncCalendar(_AsyncResource):
     async def iterate(
         self, start: dt.date, end: dt.date, *, features: Iterable[f.CalendarFeature] = ()
     ) -> AsyncGenerator[m.CalendarEntry, None]:
-        """Yield calendar entries as they are loaded. See :meth:`list`."""
+        """Yield calendar entries as they are loaded. See [`list`][]."""
         requested = _check_features(f.CalendarFeature, features)
         for params in window_params(ops.CALENDAR.range_limit, start, end, requested):
             page = await self._session.get(ops.CALENDAR, params)
@@ -164,7 +164,7 @@ class AsyncUserTests(_AsyncResource):
     async def iterate(
         self, start: dt.date, end: dt.date, *, features: Iterable[f.UserTestFeature] = ()
     ) -> AsyncGenerator[m.UserTest, None]:
-        """Yield test results as they are loaded. See :meth:`list`."""
+        """Yield test results as they are loaded. See [`list`][]."""
         requested = _check_features(f.UserTestFeature, features)
         for params in window_params(ops.USER_TESTS.range_limit, start, end, requested):
             page = await self._session.get(ops.USER_TESTS, params)
@@ -194,7 +194,7 @@ class AsyncSleep(_AsyncResource):
     async def iterate(
         self, start: dt.date, end: dt.date, *, features: Iterable[f.SleepFeature] = ()
     ) -> AsyncGenerator[m.NightSleep, None]:
-        """Yield nights as they are loaded. See :meth:`list`."""
+        """Yield nights as they are loaded. See [`list`][]."""
         requested = _check_features(f.SleepFeature, features)
         for params in window_params(ops.SLEEPS.range_limit, start, end, requested):
             page = await self._session.get(ops.SLEEPS, params)
@@ -241,7 +241,7 @@ class AsyncNightlyRecharge(_AsyncResource):
     async def iterate(
         self, start: dt.date, end: dt.date, *, features: Iterable[f.NightlyRechargeFeature] = ()
     ) -> AsyncGenerator[m.NightlyRecharge, None]:
-        """Yield results as they are loaded. See :meth:`list`."""
+        """Yield results as they are loaded. See [`list`][]."""
         requested = _check_features(f.NightlyRechargeFeature, features)
         for params in window_params(ops.NIGHTLY_RECHARGE.range_limit, start, end, requested):
             page = await self._session.get(ops.NIGHTLY_RECHARGE, params)
@@ -271,7 +271,7 @@ class AsyncContinuousSamples(_AsyncResource):
     async def iterate_heart_rate(
         self, start: dt.date, end: dt.date
     ) -> AsyncGenerator[m.DailyHeartRateSamples, None]:
-        """Yield heart rate samples as they are loaded. See :meth:`heart_rate`."""
+        """Yield heart rate samples as they are loaded. See [`heart_rate`][]."""
         limit = ops.CONTINUOUS_SAMPLES.range_limit
         for params in window_params(limit, start, end, ["heart-rate-samples"]):
             page = await self._session.get(ops.CONTINUOUS_SAMPLES, params)
@@ -298,7 +298,7 @@ class AsyncPpi(_AsyncResource):
     async def iterate(
         self, start: dt.date, end: dt.date, *, features: Iterable[f.PpiFeature] = ()
     ) -> AsyncGenerator[m.DailyPpiSamples, None]:
-        """Yield days as they are loaded. See :meth:`list`."""
+        """Yield days as they are loaded. See [`list`][]."""
         requested = _check_features(f.PpiFeature, features)
         for params in window_params(ops.PPI_SAMPLES.range_limit, start, end, requested):
             page = await self._session.get(ops.PPI_SAMPLES, params)
@@ -479,11 +479,12 @@ class AsyncTelemetry(_AsyncResource):
     async def iterate_error_logs(self) -> AsyncGenerator[m.ErrorLog, None]:
         """Yield all device error logs."""
         token: str | None = None
+        seen: set[str] = set()
         while True:
             page = await self.error_logs(page_token=token)
             for log in page.error_logs:
                 yield log
-            token = _next_token(token, page.next_page_token)
+            token = _next_token(seen, page.next_page_token)
             if token is None:
                 return
 
@@ -494,11 +495,12 @@ class AsyncTelemetry(_AsyncResource):
     async def iterate_mobile_entries(self) -> AsyncGenerator[m.MobileTelemetryGroup, None]:
         """Yield all groups of mobile application telemetry."""
         token: str | None = None
+        seen: set[str] = set()
         while True:
             page = await self.mobile_entries(page_token=token)
             for group in page.groups:
                 yield group
-            token = _next_token(token, page.next_page_token)
+            token = _next_token(seen, page.next_page_token)
             if token is None:
                 return
 
@@ -509,11 +511,12 @@ class AsyncTelemetry(_AsyncResource):
     async def iterate_logs(self) -> AsyncGenerator[m.TelemetryLog, None]:
         """Yield all device telemetry logs."""
         token: str | None = None
+        seen: set[str] = set()
         while True:
             page = await self.logs(page_token=token)
             for log in page.telemetry_logs:
                 yield log
-            token = _next_token(token, page.next_page_token)
+            token = _next_token(seen, page.next_page_token)
             if token is None:
                 return
 
@@ -522,7 +525,10 @@ def _page_params(page_token: str | None) -> dict[str, str]:
     return {"pageToken": page_token} if page_token else {}
 
 
-def _next_token(current: str | None, following: str | None) -> str | None:
-    if following and following == current:
+def _next_token(seen: set[str], following: str | None) -> str | None:
+    if not following:
+        return None
+    if following in seen:
         raise ResponseValidationError("The API returned the same page token twice")
-    return following or None
+    seen.add(following)
+    return following

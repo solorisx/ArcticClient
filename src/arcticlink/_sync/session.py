@@ -62,7 +62,7 @@ class Session:
         may_refresh = token is not None
         while True:
             if token is not None:
-                headers["Authorization"] = f"Bearer {token}"
+                headers["Authorization"] = _http.bearer(token)
             response: httpx.Response | None = None
             failure: httpx.RequestError | None = None
             try:

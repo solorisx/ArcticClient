@@ -1,11 +1,13 @@
 import datetime as dt
 import logging
+import traceback
 from email.utils import format_datetime
 from typing import Any
 
 import httpx
 import pytest
 import respx
+from pydantic import ValidationError
 
 from arcticlink import (
     APIError,
@@ -106,9 +108,10 @@ async def test_custom_base_url(respx_mock: respx.MockRouter) -> None:
 async def test_error_statuses(api: respx.MockRouter, status: int, expected: type[APIError]) -> None:
     api.get("/sports/list").respond(status, json={"errorMessage": "Synthetic problem"})
     async with AsyncAccessLinkClient("secret", retry=FAST) as client:
-        with pytest.raises(APIError, match="Synthetic problem") as caught:
+        with pytest.raises(APIError) as caught:
             await client.sports.list()
     assert type(caught.value) is expected
+    assert str(caught.value) == f"GET /sports/list failed with status {status}"
     assert caught.value.status_code == status
     assert caught.value.path == "/sports/list"
     assert caught.value.api_message == "Synthetic problem"
@@ -279,6 +282,38 @@ async def test_unexpected_structure_does_not_leak_data(api: respx.MockRouter) ->
     assert caught.value.payload == payload
     assert "private" not in str(caught.value).lower()
     assert "private" not in str(caught.value.__cause__).lower()
+
+
+async def test_api_message_is_only_an_attribute(api: respx.MockRouter) -> None:
+    api.get("/sports/list").respond(400, json={"errorMessage": "private@example.test"})
+    async with AsyncAccessLinkClient("secret") as client:
+        with pytest.raises(BadRequestError) as caught:
+            await client.sports.list()
+    assert caught.value.api_message == "private@example.test"
+    assert "private" not in repr(caught.value)
+    assert "private" not in "".join(traceback.format_exception(caught.value))
+
+
+async def test_unexpected_keys_are_not_part_of_the_message(api: respx.MockRouter) -> None:
+    api.get("/sports/list").respond(json=[{"localizedNames": {"private": 3}}])
+    async with AsyncAccessLinkClient("secret") as client:
+        with pytest.raises(ResponseValidationError) as caught:
+            await client.sports.list()
+    assert "sports.0.localizedNames.*" in str(caught.value)
+    assert isinstance(caught.value.__cause__, ValidationError)
+    assert "private" not in "".join(traceback.format_exception(caught.value))
+
+
+@pytest.mark.parametrize("token", ["secret-token\n", "secret-token\u00fc", "secret token", ""])
+async def test_token_that_does_not_fit_into_a_header(api: respx.MockRouter, token: str) -> None:
+    route = api.get("/sports/list").mock(
+        side_effect=[httpx.Response(401), httpx.Response(200, json=SPORTS)]
+    )
+    async with AsyncAccessLinkClient(Provider(token)) as client:
+        with pytest.raises(InvalidRequestError) as caught:
+            await client.sports.list()
+    assert route.call_count == 1
+    assert "secret" not in "".join(traceback.format_exception(caught.value))
 
 
 async def test_logs_contain_no_secrets(

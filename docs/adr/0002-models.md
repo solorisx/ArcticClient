@@ -34,6 +34,8 @@ Conventions:
 - Durations such as `"300s"` become `timedelta`. Timestamps documented as UTC are always aware;
   local timestamps stay naive, as the API usually sends no offset.
 - Unknown fields and enum values are preserved.
+- Models can be restored from their own JSON. NaN and infinity are written as strings, because JSON
+  has no such numbers and `null` would lose them.
 
 ## Consequences
 

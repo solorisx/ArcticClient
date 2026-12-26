@@ -9,6 +9,7 @@ import anyio
 import httpx
 
 from arcticlink import _http
+from arcticlink._cancellation import save_completely
 from arcticlink.errors import (
     InvalidRequestError,
     OAuthError,
@@ -38,7 +39,11 @@ class AsyncTokenStore(Protocol):
         ...
 
     async def save(self, token: Token) -> None:
-        """Replace the stored token."""
+        """Replace the stored token.
+
+        The asynchronous token manager waits at most 30 seconds. It may repeat the call with the
+        same token if its task is cancelled in the meantime.
+        """
         ...
 
 
@@ -131,9 +136,10 @@ class AsyncOAuthClient:
         """Return the URL to which the user has to be redirected to grant access.
 
         Args:
-            scopes: Requested scopes, see :class:`~arcticlink.Scope`.
-            state: Value from :func:`~arcticlink.generate_state`. Remember it and
-                pass it to :func:`~arcticlink.parse_authorization_response`.
+            scopes: Requested scopes, see [`Scope`][arcticlink.oauth.Scope].
+            state: Value from [`generate_state`][arcticlink.oauth.generate_state]. Remember it and
+                pass it to
+                [`parse_authorization_response`][arcticlink.oauth.parse_authorization_response].
 
         """
         return build_authorization_url(
@@ -259,5 +265,5 @@ class AsyncTokenManager:
             if exc.error == "invalid_grant":
                 raise TokenUnavailableError("The refresh token is no longer valid") from exc
             raise
-        await self._store.save(refreshed)
+        await save_completely(self._store.save, refreshed)
         return refreshed

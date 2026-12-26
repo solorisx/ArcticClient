@@ -8,6 +8,7 @@ from arcticlink.models._base import (
     LocalDatetime,
     OpenEnum,
     ResponseModel,
+    TopLevelResponse,
     UtcDatetime,
 )
 
@@ -86,14 +87,14 @@ class TelemetryLog(ResponseModel):
     events: Items[TelemetryEvent] = Field(default_factory=list[TelemetryEvent])
 
 
-class ErrorLogsPage(ResponseModel):
+class ErrorLogsPage(TopLevelResponse):
     """One page of ``GET /error-logs``."""
 
     error_logs: Items[ErrorLog] = Field(default_factory=list[ErrorLog])
     next_page_token: str | None = None
 
 
-class MobileTelemetryPage(ResponseModel):
+class MobileTelemetryPage(TopLevelResponse):
     """One page of ``GET /mobile-telemetry-entries``."""
 
     groups: ItemOrItems[MobileTelemetryGroup] = Field(default_factory=list[MobileTelemetryGroup])
@@ -102,7 +103,7 @@ class MobileTelemetryPage(ResponseModel):
     next_page_token: str | None = None
 
 
-class TelemetryLogsPage(ResponseModel):
+class TelemetryLogsPage(TopLevelResponse):
     """One page of ``GET /telemetry-logs``."""
 
     telemetry_logs: Items[TelemetryLog] = Field(default_factory=list[TelemetryLog])

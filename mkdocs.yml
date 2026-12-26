@@ -44,3 +44,7 @@ plugins:
             show_source: false
             show_signature_annotations: true
             separate_signature: true
+            show_if_no_docstring: true
+            merge_init_into_class: true
+            filters: ["!^_", "!^(model_config|wrapped_key|alternative_keys|content_is_object)$"]
+            scoped_crossrefs: true
