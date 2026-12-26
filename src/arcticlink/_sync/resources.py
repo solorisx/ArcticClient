@@ -478,11 +478,12 @@ class Telemetry(_Resource):
     def iterate_error_logs(self) -> Generator[m.ErrorLog, None, None]:
         """Yield all device error logs."""
         token: str | None = None
+        seen: set[str] = set()
         while True:
             page = self.error_logs(page_token=token)
             for log in page.error_logs:
                 yield log
-            token = _next_token(token, page.next_page_token)
+            token = _next_token(seen, page.next_page_token)
             if token is None:
                 return
 
@@ -493,11 +494,12 @@ class Telemetry(_Resource):
     def iterate_mobile_entries(self) -> Generator[m.MobileTelemetryGroup, None, None]:
         """Yield all groups of mobile application telemetry."""
         token: str | None = None
+        seen: set[str] = set()
         while True:
             page = self.mobile_entries(page_token=token)
             for group in page.groups:
                 yield group
-            token = _next_token(token, page.next_page_token)
+            token = _next_token(seen, page.next_page_token)
             if token is None:
                 return
 
@@ -508,11 +510,12 @@ class Telemetry(_Resource):
     def iterate_logs(self) -> Generator[m.TelemetryLog, None, None]:
         """Yield all device telemetry logs."""
         token: str | None = None
+        seen: set[str] = set()
         while True:
             page = self.logs(page_token=token)
             for log in page.telemetry_logs:
                 yield log
-            token = _next_token(token, page.next_page_token)
+            token = _next_token(seen, page.next_page_token)
             if token is None:
                 return
 
@@ -521,7 +524,10 @@ def _page_params(page_token: str | None) -> dict[str, str]:
     return {"pageToken": page_token} if page_token else {}
 
 
-def _next_token(current: str | None, following: str | None) -> str | None:
-    if following and following == current:
+def _next_token(seen: set[str], following: str | None) -> str | None:
+    if not following:
+        return None
+    if following in seen:
         raise ResponseValidationError("The API returned the same page token twice")
-    return following or None
+    seen.add(following)
+    return following

@@ -21,6 +21,7 @@ follows [Semantic Versioning](https://semver.org/) as described in
   seconds; after that, `TimeoutError` is raised.
 - `Token` treats an `expires_at` without a time zone as UTC, and rejects token types other than
   bearer.
+- The `iterate_…` methods of telemetry raise `ResponseValidationError` when page tokens form a cycle.
 
 ### Security
 

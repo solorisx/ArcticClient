@@ -59,10 +59,13 @@ pass and record the tests or PR beside it.
 
 ### 3. Data integrity
 
-- [ ] **Stop cyclic pagination.** In [resources.py](src/arcticlink/_async/resources.py),
+- [x] **Stop cyclic pagination.** In [resources.py](src/arcticlink/_async/resources.py),
   remember the cursors for each telemetry iteration. Cover all three iterators. For
   responses returning A, B, A, raise `ResponseValidationError` before requesting A again.
   Keep empty terminal pages, ordinary pagination and early termination working.
+  *Done:* `test_cyclic_pagination_is_reported`, `test_telemetry_pagination`,
+  `test_iterations_remember_page_tokens_separately` and
+  `test_telemetry_iteration_can_stop_early` in `tests/_async/test_resources.py`.
 - [ ] **Detect unknown response shapes.** Review [the base model](src/arcticlink/models/_base.py)
   and the account, device, sport catalogue, route and three telemetry response types.
   Test a nonempty object containing only an unfamiliar field across all JSON operations.

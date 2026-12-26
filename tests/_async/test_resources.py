@@ -1,6 +1,6 @@
 import datetime as dt
 import math
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import aclosing
 from typing import Any
 
@@ -445,8 +445,56 @@ async def test_telemetry_pagination(api: respx.MockRouter, fixture_json: Json) -
             ]
 
 
-async def test_repeated_page_token_does_not_loop(api: respx.MockRouter) -> None:
-    api.get("/error-logs").respond(json={"nextPageToken": "same"})
+type Iterate = Callable[[AsyncAccessLinkClient], AsyncGenerator[Any, None]]
+TELEMETRY_ITERATORS: list[tuple[str, Iterate]] = [
+    ("/error-logs", lambda c: c.telemetry.iterate_error_logs()),
+    ("/mobile-telemetry-entries", lambda c: c.telemetry.iterate_mobile_entries()),
+    ("/telemetry-logs", lambda c: c.telemetry.iterate_logs()),
+]
+
+
+@pytest.mark.parametrize(("path", "iterate"), TELEMETRY_ITERATORS)
+@pytest.mark.parametrize("tokens", [["a", "a"], ["a", "b", "a"], ["a", "b", "c", "b"]])
+async def test_cyclic_pagination_is_reported(
+    api: respx.MockRouter,
+    path: str,
+    iterate: Iterate,
+    tokens: list[str],
+) -> None:
+    # A further request would exhaust the responses and fail with another exception.
+    route = api.get(path).mock(
+        side_effect=[httpx.Response(200, json={"nextPageToken": token}) for token in tokens]
+    )
     async with AsyncAccessLinkClient("token") as client:
-        with pytest.raises(ResponseValidationError):
-            _ = [log async for log in client.telemetry.iterate_error_logs()]
+        with pytest.raises(ResponseValidationError, match="page token"):
+            _ = [item async for item in iterate(client)]
+        assert [call.request.url.params.get("pageToken") for call in route.calls] == [
+            None,
+            *tokens[:-1],
+        ]
+
+
+@pytest.mark.parametrize(("path", "iterate"), TELEMETRY_ITERATORS)
+async def test_iterations_remember_page_tokens_separately(
+    api: respx.MockRouter,
+    path: str,
+    iterate: Iterate,
+) -> None:
+    pages = [{"nextPageToken": "a"}, {"nextPageToken": "b"}, {}]
+    route = api.get(path).mock(side_effect=[httpx.Response(200, json=page) for page in pages * 2])
+    async with AsyncAccessLinkClient("token") as client:
+        for _ in range(2):
+            assert [item async for item in iterate(client)] == []
+    assert route.call_count == 6
+
+
+async def test_telemetry_iteration_can_stop_early(
+    api: respx.MockRouter, fixture_json: Json
+) -> None:
+    route = api.get("/error-logs").respond(
+        json={**fixture_json("error_logs"), "nextPageToken": "a"}
+    )
+    async with AsyncAccessLinkClient("token") as client:
+        async with aclosing(client.telemetry.iterate_error_logs()) as logs:
+            await anext(logs)
+        assert route.call_count == 1
