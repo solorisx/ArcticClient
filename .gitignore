@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+site/
+.coverage*
+coverage.xml
+.pytest_cache/
+.ruff_cache/
+
+# Credentials and personal data must never be committed.
+.env*
+*.token.json
+swagger.yaml
