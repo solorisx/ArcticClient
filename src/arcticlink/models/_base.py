@@ -22,6 +22,9 @@ class ResponseModel(BaseModel):
 
     Fields are exposed in ``snake_case``. Fields the SDK does not know yet are kept and
     available through ``model_extra``. Instances are immutable.
+
+    ``model_validate_json`` restores the output of ``model_dump_json``, with or without aliases.
+    JSON has no numbers for NaN and infinity, so they are written as strings such as ``"NaN"``.
     """
 
     model_config = ConfigDict(
@@ -31,6 +34,7 @@ class ResponseModel(BaseModel):
         hide_input_in_errors=True,
         populate_by_name=True,
         protected_namespaces=(),
+        ser_json_inf_nan="strings",
     )
 
 
@@ -73,7 +77,16 @@ class Envelope(TopLevelResponse):
     def _add_missing_wrapper(cls, value: object) -> object:
         if isinstance(value, list):
             return {cls.wrapped_key: cast("list[object]", value)}
-        if not isinstance(value, dict) or not value or cls.wrapped_key in value:
+        # Serialised models contain the field name instead of the key, unless aliases are used.
+        if (
+            not isinstance(value, dict)
+            or not value
+            or value.keys()
+            & {
+                cls.wrapped_key,
+                *cls.model_fields,
+            }
+        ):
             return cast("object", value)
         content = cast("dict[str, object]", value)
         for key in cls.alternative_keys & content.keys():
@@ -129,7 +142,8 @@ def _wrap_single(value: object) -> object:
 
 
 def _parse_duration(value: object) -> object:
-    if not isinstance(value, str):
+    # The API sends "300s". Pydantic writes and reads ISO 8601, for example "PT5M".
+    if not isinstance(value, str) or value.startswith(("P", "-P")):
         return value
     try:
         if not value.endswith("s"):

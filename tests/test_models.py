@@ -1,6 +1,8 @@
 import datetime as dt
 import json
-from typing import Any
+import math
+from pathlib import Path
+from typing import Any, cast
 
 import httpx
 import pytest
@@ -10,6 +12,8 @@ from arcticlink import ResponseValidationError, models
 from arcticlink._http import parse_model
 from arcticlink._operations import ALL_OPERATIONS
 from arcticlink.models._base import ProtoDuration
+
+FIXTURES = Path(__file__).parent / "fixtures"
 
 
 def test_unknown_enum_value_is_preserved() -> None:
@@ -169,6 +173,87 @@ def test_alternative_key_keeps_other_fields() -> None:
     )
     assert len(parsed.temperature_measurement_period) == 1
     assert parsed.model_extra == {"unfamiliar": {"a": 1}}
+
+
+FIXTURE_MODELS: dict[str, type[models.ResponseModel]] = {
+    "account_data": models.AccountDataResponse,
+    "activity": models.ActivityListResponse,
+    "calendar": models.CalendarResponse,
+    "continuous_samples": models.ContinuousSamplesResponse,
+    "error_logs": models.ErrorLogsPage,
+    "favorite_targets": models.FavoriteTargetsResponse,
+    "mobile_telemetry": models.MobileTelemetryPage,
+    "nightly_recharge": models.NightlyRechargeResponse,
+    "ppi_samples": models.PpiSamplesResponse,
+    "route": models.RouteResponse,
+    "skin_contacts": models.SkinContactResponse,
+    "sleep_wake_vectors": models.SleepWakeVectorsResponse,
+    "sleeps": models.SleepsResponse,
+    "sport_profile_catalog": models.SportProfileCatalogResponse,
+    "sport_profiles": models.SportProfilesResponse,
+    "sports": models.SportsResponse,
+    "subscriptions": models.SubscriptionsResponse,
+    "telemetry_logs": models.TelemetryLogsPage,
+    "temperature_measurements": models.TemperatureMeasurementsResponse,
+    "training_sessions": models.TrainingSessionListResponse,
+    "training_targets": models.TrainingTargetsResponse,
+    "user_devices": models.UserDevices,
+    "user_tests": models.UserTestsResponse,
+}
+
+
+def comparable(value: object) -> object:
+    """Return the actual values, with NaN replaced because it is not equal to itself."""
+    if isinstance(value, models.ResponseModel):
+        fields = {name: comparable(getattr(value, name)) for name in type(value).model_fields}
+        return type(value), fields, comparable(value.model_extra)
+    if isinstance(value, dict):
+        return {key: comparable(item) for key, item in cast("dict[str, object]", value).items()}
+    if isinstance(value, list):
+        return [comparable(item) for item in cast("list[object]", value)]
+    if isinstance(value, float) and math.isnan(value):
+        return "not a number"
+    return type(value), value
+
+
+def test_every_fixture_has_a_model() -> None:
+    assert {path.stem for path in FIXTURES.glob("*.json")} == FIXTURE_MODELS.keys()
+    assert set(FIXTURE_MODELS.values()) == {
+        operation.response_model
+        for operation in ALL_OPERATIONS
+        if operation.response_model is not type(None)
+    }
+
+
+@pytest.mark.parametrize("by_alias", [True, False])
+@pytest.mark.parametrize("name", FIXTURE_MODELS)
+def test_serialization_round_trip(name: str, by_alias: bool) -> None:
+    model = FIXTURE_MODELS[name]
+    original = model.model_validate_json((FIXTURES / f"{name}.json").read_bytes())
+    text = original.model_dump_json(by_alias=by_alias)
+    restored = model.model_validate_json(text)
+    assert comparable(restored) == comparable(original)
+    assert restored.model_dump_json(by_alias=by_alias) == text
+    # Valid JSON has no NaN literal.
+    json.loads(text, parse_constant=pytest.fail)
+    python = original.model_dump(by_alias=by_alias)
+    assert comparable(model.model_validate(python)) == comparable(original)
+
+
+@pytest.mark.parametrize("by_alias", [True, False])
+def test_serialization_of_non_finite_samples(by_alias: bool) -> None:
+    values: list[Any] = ["NaN", "Infinity", "-Infinity", 1.5]
+    text = models.SampleSeries.model_validate({"values": values}).model_dump_json(by_alias=by_alias)
+    assert json.loads(text)["values"] == values
+    nan, *others = models.SampleSeries.model_validate_json(text).values
+    assert math.isnan(nan)
+    assert others == [math.inf, -math.inf, 1.5]
+
+
+@pytest.mark.parametrize("seconds", ["0s", "28800s", "90.5s", "-0.000001s", "-90061.5s", "864000s"])
+def test_serialization_of_durations(seconds: str) -> None:
+    change = models.SleepStateChange.model_validate({"offsetFromStart": seconds})
+    assert models.SleepStateChange.model_validate_json(change.model_dump_json()) == change
 
 
 def test_models_are_immutable() -> None:

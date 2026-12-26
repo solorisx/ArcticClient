@@ -24,6 +24,8 @@ follows [Semantic Versioning](https://semver.org/) as described in
 - The `iterate_…` methods of telemetry raise `ResponseValidationError` when page tokens form a cycle.
 - Account data, devices, routes, the sport profile catalogue and telemetry pages with an unknown
   structure raise `ResponseValidationError` instead of looking empty.
+- `model_validate_json` restores the output of `model_dump_json` for all responses. NaN and infinite
+  values are written as strings such as `"NaN"` instead of `null`.
 
 ### Security
 

@@ -75,10 +75,12 @@ pass and record the tests or PR beside it.
   *Done:* `test_unknown_structure_is_rejected`, `test_unknown_content_of_wrapper_is_rejected`,
   `test_empty_response_is_accepted`, `test_additional_fields_are_accepted` and
   `test_alternative_key_keeps_other_fields` in `tests/test_models.py`.
-- [ ] **Make serialization predictable.** After the wrapper fix, test all 23 fixtures with
+- [x] **Make serialization predictable.** After the wrapper fix, test all 23 fixtures with
   `model_dump_json()` followed by `model_validate_json()`, with and without aliases.
   Preserve account and route nesting, continuous samples, durations and non-finite
   sample values. Compare actual values as well as serialized shape. Handle NaN explicitly.
+  *Done:* `test_serialization_round_trip`, `test_serialization_of_non_finite_samples` and
+  `test_serialization_of_durations` in `tests/test_models.py`.
 
 ### 4. Developer experience
 
