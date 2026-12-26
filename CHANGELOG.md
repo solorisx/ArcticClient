@@ -18,7 +18,8 @@ follows [Semantic Versioning](https://semver.org/) as described in
 ### Fixed
 
 - A refreshed token is saved even if the task is cancelled in the meantime. Saving may take up to 30
-  seconds; after that, `TimeoutError` is raised.
+  seconds; after that, `TimeoutError` is raised. If saving is cancelled five times, `RuntimeError` is
+  raised.
 - `Token` treats an `expires_at` without a time zone as UTC, and rejects token types other than
   bearer.
 - The `iterate_…` methods of telemetry raise `ResponseValidationError` when page tokens form a cycle.

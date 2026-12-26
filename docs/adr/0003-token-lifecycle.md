@@ -20,7 +20,8 @@ whether the refresh token changes, or whether the old one stays valid.
   manager finishes saving under the lock, for at most 30 seconds, and is cancelled afterwards.
   Errors raised by `save` take precedence over the cancellation. asyncio can cancel a task despite a
   shielded cancel scope of anyio. In this case, `save` is repeated, which is safe because it replaces
-  the token.
+  the token. After five cancelled attempts, `RuntimeError` is raised, as the store itself may be the
+  one that is cancelled.
 - Token requests are not retried, because the first attempt may have consumed the code or token.
 - `state` is mandatory, although Polar treats it as optional, because omitting it allows CSRF.
 - **Authlib is not used.** The flow consists of two form posts. Authlib would add dependencies,

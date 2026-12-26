@@ -9,6 +9,7 @@ import pytest
 import respx
 
 from arcticlink import AsyncOAuthClient, AsyncTokenManager, Token
+from arcticlink._cancellation import SAVE_ATTEMPTS
 from arcticlink.oauth import TOKEN_URL
 
 pytestmark = pytest.mark.anyio
@@ -125,4 +126,43 @@ async def test_save_has_a_time_limit(
         manager = AsyncTokenManager(oauth, store)
         with anyio.fail_after(5), pytest.raises(TimeoutError, match="token store"):
             await manager.refresh_access_token("access-1")
+    assert token_route.call_count == 1
+
+
+class CancelledStore(SlowStore):
+    """Store whose backend is cancelled, although the task that uses it is not."""
+
+    attempts = 0
+
+    async def save(self, token: Token) -> None:
+        self.attempts += 1
+        if self.attempts > 5000:
+            pytest.fail("saving is repeated without a limit")
+        future: asyncio.Future[None] = asyncio.get_running_loop().create_future()
+        future.cancel()
+        await future
+
+
+@pytest.mark.parametrize("anyio_backend", ["asyncio"])
+async def test_cancelled_store_is_not_retried_forever(token_route: respx.Route) -> None:
+    store = CancelledStore()
+    async with AsyncOAuthClient("id", "secret") as oauth:
+        with pytest.raises(RuntimeError, match="token store") as caught:
+            await AsyncTokenManager(oauth, store).get_access_token()
+    assert store.attempts == SAVE_ATTEMPTS
+    assert isinstance(caught.value.__cause__, asyncio.CancelledError)
+    assert token_route.call_count == 1
+
+
+@pytest.mark.parametrize("anyio_backend", ["asyncio"])
+async def test_time_limit_applies_between_attempts(
+    token_route: respx.Route, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Without a limit on attempts, only a loop that yields control can reach the time limit.
+    monkeypatch.setattr("arcticlink._cancellation.SAVE_ATTEMPTS", 1_000_000)
+    monkeypatch.setattr("arcticlink._cancellation.SAVE_TIMEOUT", 0.001)
+    store = CancelledStore()
+    async with AsyncOAuthClient("id", "secret") as oauth:
+        with pytest.raises(TimeoutError, match="token store"):
+            await AsyncTokenManager(oauth, store).get_access_token()
     assert token_route.call_count == 1
