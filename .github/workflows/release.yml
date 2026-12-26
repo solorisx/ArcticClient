@@ -8,11 +8,7 @@ permissions:
   contents: read
 
 jobs:
-  ci:
-    uses: ./.github/workflows/ci.yml
-
-  build:
-    needs: ci
+  tag:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -20,18 +16,17 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          enable-cache: false # Release artefacts must not depend on a cache.
+          enable-cache: false
       - name: Compare tag and package version
         run: test "$GITHUB_REF_NAME" = "v$(uv version --short)"
-      - run: uv build
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: dist
-          path: dist/
-          if-no-files-found: error
+
+  # Runs all checks, and builds, tests and uploads the distributions.
+  ci:
+    needs: tag
+    uses: ./.github/workflows/ci.yml
 
   publish:
-    needs: build
+    needs: ci
     runs-on: ubuntu-latest
     environment: pypi
     permissions:

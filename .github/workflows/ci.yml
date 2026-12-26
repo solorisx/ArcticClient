@@ -63,6 +63,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false # Release artefacts must not depend on a cache.
       - run: uv build
       - run: uvx twine check --strict dist/*
       - name: Install into clean environments
@@ -70,6 +72,12 @@ jobs:
           for package in dist/*.whl dist/*.tar.gz; do
             uv run --isolated --no-project --with "$package" python scripts/smoke_test.py
           done
+      # The release workflow publishes exactly these files.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
 
   docs:
     runs-on: ubuntu-latest

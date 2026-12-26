@@ -18,13 +18,15 @@ pass and record the tests or PR beside it.
 ### 1. Release pipeline
 
 - [x] Add CI, release automation, Dependabot and baseline ignore rules in `b333564`.
-- [ ] **Publish the distributions that CI actually tested.** In
+- [x] **Publish the distributions that CI actually tested.** In
   [ci.yml](.github/workflows/ci.yml) and [release.yml](.github/workflows/release.yml),
   build one wheel and one source archive for the tag. Run Twine and both clean-install
   smoke tests on those files, then pass the same files to the publishing job. Keep tag
   validation, release builds without a dependency cache, environment approval and the
   publish job's isolated OIDC permission. A mismatched tag or a failed check must prevent
   publication. Verify workflow syntax and inspect the artifact path without publishing.
+  *Done:* `test_release_publishes_the_tested_distributions` and `test_release_is_gated` in
+  `tests/test_project.py`; `actionlint` reports nothing. A hosted run is still outstanding.
 - [ ] **Check ignored file names.** In [.gitignore](.gitignore), cover the actual local
   token and specification filenames, including `token.json` and `swagger.yml` if used.
   Keep a sanitized `.env.example` trackable if one is introduced. Use `git check-ignore -v`

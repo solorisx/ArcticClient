@@ -48,8 +48,8 @@ uv run --group docs mkdocs serve
 
 1. Set the version in `pyproject.toml`, run `uv lock` and date the changelog entry.
 2. Merge, then push the tag: `git tag v1.2.3 && git push origin v1.2.3`.
-3. The release workflow checks the tag, runs all checks, builds the package and waits for approval
-   of the `pypi` environment before it publishes.
+3. The release workflow checks the tag and runs CI, which builds the package once and tests the
+   resulting files. After approval of the `pypi` environment, it publishes those same files.
 
 Before the first release, a maintainer has to:
 
