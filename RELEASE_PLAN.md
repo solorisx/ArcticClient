@@ -27,10 +27,12 @@ pass and record the tests or PR beside it.
   publication. Verify workflow syntax and inspect the artifact path without publishing.
   *Done:* `test_release_publishes_the_tested_distributions` and `test_release_is_gated` in
   `tests/test_project.py`; `actionlint` reports nothing. A hosted run is still outstanding.
-- [ ] **Check ignored file names.** In [.gitignore](.gitignore), cover the actual local
+- [x] **Check ignored file names.** In [.gitignore](.gitignore), cover the actual local
   token and specification filenames, including `token.json` and `swagger.yml` if used.
   Keep a sanitized `.env.example` trackable if one is introduced. Use `git check-ignore -v`
   to verify examples and confirm that test fixtures remain trackable.
+  *Done:* `test_private_files_are_ignored` and `test_public_files_are_not_ignored` in
+  `tests/test_project.py`.
 
 ### 2. Authentication and privacy
 

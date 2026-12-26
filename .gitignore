@@ -10,5 +10,12 @@ coverage.xml
 
 # Credentials and personal data must never be committed.
 .env*
+!.env.example
+token.json
+tokens.json
 *.token.json
+
+# Polar's specification must not be redistributed, see docs/adr/0002-models.md.
+swagger.json
 swagger.yaml
+swagger.yml

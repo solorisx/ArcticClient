@@ -1,3 +1,5 @@
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -81,3 +83,39 @@ def test_release_is_gated() -> None:
     assert publish["permissions"] == {"id-token": "write"}
     assert all("permissions" not in job for name, job in release.items() if name != "publish")
     assert not any("if" in job or "continue-on-error" in job for job in release.values())
+
+
+def is_ignored(path: str) -> bool:
+    git = shutil.which("git")
+    if git is None or not (ROOT / ".git").exists():
+        pytest.skip("needs a git checkout")
+    # Without --no-index, tracked files would never be reported.
+    command = [git, "check-ignore", "--quiet", "--no-index", path]
+    status = subprocess.run(command, cwd=ROOT, check=False).returncode  # noqa: S603
+    assert status in {0, 1}
+    return status == 0
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        ".env",
+        ".env.local",
+        "token.json",
+        "tokens.json",
+        "user.token.json",
+        "scripts/token.json",
+        "swagger.yaml",
+        "swagger.yml",
+        "swagger.json",
+    ],
+)
+def test_private_files_are_ignored(path: str) -> None:
+    assert is_ignored(path)
+
+
+def test_public_files_are_not_ignored() -> None:
+    fixtures = [path.relative_to(ROOT).as_posix() for path in ROOT.glob("tests/fixtures/*")]
+    assert fixtures
+    for path in (".env.example", "uv.lock", *fixtures):
+        assert not is_ignored(path), path
