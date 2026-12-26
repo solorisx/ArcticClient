@@ -1,0 +1,24 @@
+[
+  {
+    "id": {
+      "id": 1
+    },
+    "modified": "2026-03-02T18:31:05.120Z",
+    "name": "RUNNING",
+    "localizedNames": {
+      "en": {
+        "longName": "Running"
+      }
+    },
+    "type": "SINGLE_SPORT",
+    "defaultSpeedView": "SPEED_VIEW_PACE",
+    "defaultGpsSetting": "GPS_SETTING_ON_NORMAL",
+    "defaultAltitudeActive": true,
+    "defaultAutomaticLap": "AUTOMATIC_LAP_OFF",
+    "defaultTapActive": false,
+    "supportedFeatures": {
+      "speedZones": true,
+      "powerZonesRelevant": true
+    }
+  }
+]

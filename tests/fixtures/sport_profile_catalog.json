@@ -1,0 +1,14 @@
+{
+  "catalog": {
+    "uuid": "00000000-0000-4000-8000-000000000001",
+    "activeSportProfileListIndex": 0,
+    "lists": [
+      {
+        "index": 0,
+        "sportProfileUuids": [
+          "00000000-0000-4000-8000-000000000001"
+        ]
+      }
+    ]
+  }
+}

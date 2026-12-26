@@ -1,0 +1,15 @@
+[
+  {
+    "favorite": {
+      "id": "601",
+      "name": "Synthetic route"
+    },
+    "exercise": [
+      {
+        "idx": 0,
+        "type": "ROUTE",
+        "routeId": "701"
+      }
+    ]
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "basicInfo": {
+    "firstName": "Test",
+    "lastName": "User",
+    "email": "test.user@example.com",
+    "created": "2026-03-02T18:31:05.120Z",
+    "modified": "2026-03-02T18:31:05.120Z"
+  },
+  "localizationSettings": {
+    "firstDayOfWeek": "FIRST_DAY_OF_WEEK_MONDAY",
+    "language": "en"
+  },
+  "physicalInformation": {
+    "sex": "SEX_FEMALE",
+    "birthday": "1990-01-01",
+    "weight": 60.5,
+    "sleepGoal": "28800000",
+    "created": "2026-03-02T18:31:05.120Z",
+    "modified": "2026-03-02T18:31:05.120Z"
+  },
+  "consents": [
+    {
+      "type": "SYNTHETIC",
+      "version": "2026-01-01",
+      "accepted": true
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "sleepWakeVectors": [
+    {
+      "date": "2026-03-02",
+      "deviceReference": {
+        "uuid": "00000000-0000-4000-8000-000000000001"
+      },
+      "sleepWakeStateChanges": [
+        {
+          "startOffset": 0,
+          "newState": "SLEEP_WAKE_STATE_SLEEP"
+        },
+        {
+          "startOffset": 25200000,
+          "newState": "SLEEP_WAKE_STATE_WAKE"
+        }
+      ]
+    }
+  ]
+}

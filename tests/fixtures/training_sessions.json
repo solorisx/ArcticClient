@@ -1,0 +1,143 @@
+{
+  "trainingSessions": [
+    {
+      "identifier": {
+        "id": "00000000-0000-4000-8000-0000000000aa"
+      },
+      "created": "2026-03-02T18:31:05.120",
+      "modified": "2026-03-02T18:31:05.120Z",
+      "startTime": "2026-03-02T17:30:00",
+      "stopTime": "2026-03-02T18:00:00",
+      "durationMillis": 1800000,
+      "name": "Synthetic run",
+      "deviceId": "TEST0001",
+      "distanceMeters": 5000.5,
+      "calories": 350,
+      "trainingBenefit": "TRAINING_BENEFIT_STEADY_STATE_TRAINING",
+      "recoveryTimeMillis": "7200000",
+      "hrAvg": 140,
+      "hrMax": 165,
+      "timezoneOffsetMinutes": 120,
+      "startTrigger": "TRAINING_START_MANUAL",
+      "sport": {
+        "id": "1"
+      },
+      "product": {
+        "modelName": "Test Watch"
+      },
+      "physicalInformation": {
+        "created": "2026-03-02T18:31:05.120Z",
+        "modified": "2026-03-02T18:31:05.120Z",
+        "birthday": "1990-01-01",
+        "sex": "SEX_FEMALE",
+        "weightKg": 60.5,
+        "weightSource": "WEIGHT_SOURCE_SOURCE_USER",
+        "typicalDay": "TYPICAL_DAY_MOSTLY_SITTING"
+      },
+      "trainingLoadReport": {
+        "cardioLoad": 80.5,
+        "cardioLoadInterpretation": "LOAD_INTERPRETATION_MEDIUM",
+        "calculationTime": "2026-03-02T18:31:05.120Z",
+        "sessionRpe": "RPE_MODERATE"
+      },
+      "exercises": [
+        {
+          "identifier": {
+            "id": "11"
+          },
+          "created": "2026-03-02T18:31:05.120Z",
+          "modified": "2026-03-02T18:31:05.120Z",
+          "startTime": "2026-03-02T17:30:00",
+          "stopTime": "2026-03-02T18:00:00",
+          "durationMillis": 1800000,
+          "sport": {
+            "id": "1"
+          },
+          "samples": {
+            "samples": [
+              {
+                "type": "HEART_RATE",
+                "intervalMillis": 1000,
+                "values": [
+                  120,
+                  121,
+                  123
+                ]
+              },
+              {
+                "type": "SPEED",
+                "intervalMillis": 1000,
+                "values": [
+                  9.5,
+                  "NaN",
+                  10.1
+                ]
+              }
+            ],
+            "rrSamples": [
+              {
+                "durationMillis": 500,
+                "offline": false
+              }
+            ]
+          },
+          "routes": {
+            "route": {
+              "startTime": "2026-03-02T17:30:00",
+              "wayPoints": [
+                {
+                  "longitude": 0.0,
+                  "latitude": 0.0,
+                  "altitude": 10.0,
+                  "elapsedMillis": 0
+                },
+                {
+                  "longitude": 0.001,
+                  "latitude": 0.001,
+                  "altitude": 11.5,
+                  "elapsedMillis": 1000
+                }
+              ]
+            }
+          },
+          "laps": {
+            "laps": [
+              {
+                "splitTimeMillis": 600000,
+                "durationMillis": 600000,
+                "statistics": {
+                  "statistics": [
+                    {
+                      "type": "STATISTICS_TYPE_HEART_RATE",
+                      "min": 110,
+                      "avg": 130,
+                      "max": 150
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "zones": [
+            {
+              "type": "ZONE_TYPE_HEART_RATE",
+              "zones": [
+                {
+                  "lowerLimit": 100,
+                  "higherLimit": 120,
+                  "inZone": 60000
+                }
+              ]
+            }
+          ],
+          "pauseTimes": [
+            {
+              "startTime": "2026-03-02T17:30:00",
+              "endTime": "2026-03-02T17:30:00"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

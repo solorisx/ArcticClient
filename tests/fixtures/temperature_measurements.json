@@ -1,0 +1,21 @@
+{
+  "temperatureMeasurementPeriods": [
+    {
+      "created": "2026-03-02T18:31:05.120Z",
+      "modified": "2026-03-02T18:31:05.120Z",
+      "startTime": "2026-03-02T00:00:00",
+      "stopTime": "2026-03-02T12:00:00",
+      "deviceReference": {
+        "uuid": "00000000-0000-4000-8000-000000000001"
+      },
+      "measurementType": "TM_SKIN_TEMPERATURE",
+      "sensorLocation": "SL_DISTAL",
+      "temperatureMeasurementSamples": [
+        {
+          "recordingTimeDeltaMilliseconds": "1000",
+          "temperatureCelsius": 33.4
+        }
+      ]
+    }
+  ]
+}

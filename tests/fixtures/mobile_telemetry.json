@@ -1,0 +1,22 @@
+{
+  "groups": {
+    "mobileApplicationName": "Test App",
+    "mobileApplicationVersion": "1.0",
+    "phoneOsVersion": "1",
+    "phoneModel": "Test",
+    "phoneManufacturer": "Test",
+    "entries": [
+      {
+        "type": "DEVICE_INITIATED_SYNC",
+        "startDateTime": "2026-03-02T18:31:05.120Z",
+        "endDateTime": "2026-03-02T18:31:05.120Z",
+        "data": [
+          {
+            "key": "SYNC_TYPE",
+            "value": "automatic"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "telemetryLogs": [
+    {
+      "events": [
+        {
+          "timeOffsetS": 1.5,
+          "eventDescription": "Synthetic event"
+        }
+      ]
+    }
+  ]
+}

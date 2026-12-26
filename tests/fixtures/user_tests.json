@@ -1,0 +1,32 @@
+{
+  "data": {
+    "tests": [
+      {
+        "created": "2026-03-02T18:31:05.120Z",
+        "modified": "2026-03-02T18:31:05.120Z",
+        "startTime": "2026-03-02T17:30:00",
+        "orthostaticTestResult": {
+          "rrAvgSupine": 900,
+          "rrSamples": [
+            900,
+            910
+          ],
+          "lastResetDate": "2026-01-01"
+        }
+      },
+      {
+        "created": "2026-03-02T18:31:05.120Z",
+        "modified": "2026-03-02T18:31:05.120Z",
+        "startTime": "2026-03-02T17:30:00",
+        "fitnessTestResult": {
+          "ownIndex": 50,
+          "fitnessClass": "GOOD",
+          "physicalInformation": {
+            "birthday": "1990-01-01",
+            "sex": "FEMALE"
+          }
+        }
+      }
+    ]
+  }
+}

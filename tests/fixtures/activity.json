@@ -1,0 +1,50 @@
+{
+  "activityDays": [
+    {
+      "date": "2026-03-02",
+      "target": {
+        "minDailyMetGoal": 345.4
+      },
+      "physicalInformation": {
+        "height": 170,
+        "weight": 60.5,
+        "sleepGoal": "28800000"
+      },
+      "activitiesPerDevice": [
+        {
+          "deviceReference": {
+            "deviceId": "TEST0001"
+          },
+          "activitySamples": [
+            {
+              "activityInfos": [
+                {
+                  "activityClass": "ACTIVITY_CLASS_LIGHT",
+                  "time": "07:15:00",
+                  "factor": 1.5
+                }
+              ],
+              "stepSamples": {
+                "startTime": "00:00:00",
+                "interval": 60000,
+                "steps": [
+                  0,
+                  12,
+                  80
+                ]
+              },
+              "metSamples": {
+                "startTime": "00:00:00",
+                "interval": 60000,
+                "mets": [
+                  0.9,
+                  1.5
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

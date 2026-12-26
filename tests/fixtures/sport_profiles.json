@@ -1,0 +1,23 @@
+[
+  {
+    "uuid": "00000000-0000-4000-8000-000000000001",
+    "created": "2026-03-02T18:31:05.120Z",
+    "modified": "2026-03-02T18:31:05.120Z",
+    "profile": {
+      "sportId": 1,
+      "settings": {
+        "volume": {
+          "volume": 50
+        },
+        "zoneLimits": {
+          "heartRateZones": [
+            {
+              "lowerLimit": 100,
+              "higherLimit": 120
+            }
+          ]
+        }
+      }
+    }
+  }
+]

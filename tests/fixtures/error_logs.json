@@ -1,0 +1,13 @@
+{
+  "errorLogs": [
+    {
+      "timestamp": "2026-03-02T17:30:00",
+      "productName": "Test Watch",
+      "firmwareVersion": "1.0.0",
+      "batteryLevel": 80,
+      "deviceUptimeSec": 9000.5,
+      "deviceState": "STATE_IDLE",
+      "crashType": "CRASH_OTHER"
+    }
+  ]
+}

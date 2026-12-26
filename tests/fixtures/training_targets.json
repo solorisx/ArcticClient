@@ -1,0 +1,49 @@
+[
+  {
+    "session": {
+      "id": "501",
+      "name": "Synthetic intervals",
+      "startTime": {
+        "year": 2026,
+        "month": 3,
+        "day": 5,
+        "hour": 18
+      }
+    },
+    "exercise": [
+      {
+        "idx": 0,
+        "type": "PHASED",
+        "sportId": "1",
+        "phaseOrRepeat": [
+          {
+            "name": "Warm-up",
+            "changeType": "AUTOMATIC",
+            "goal": {
+              "type": "DURATION",
+              "duration": 600000
+            },
+            "intensity": {
+              "type": "HEART_RATE_ZONES",
+              "lowerZone": 1,
+              "upperZone": 2
+            }
+          },
+          {
+            "repeatCount": 4,
+            "phaseOrRepeat": [
+              {
+                "name": "Fast",
+                "changeType": "MANUAL",
+                "goal": {
+                  "type": "DISTANCE",
+                  "distance": 400
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

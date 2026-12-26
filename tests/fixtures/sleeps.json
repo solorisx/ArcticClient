@@ -1,0 +1,46 @@
+{
+  "nightSleeps": [
+    {
+      "sleepDate": "2026-03-02",
+      "sleepResult": {
+        "hypnogram": {
+          "sleepStart": "2026-03-01T23:00:00.000+02:00",
+          "sleepEnd": "2026-03-02T07:00:00.000+02:00",
+          "sleepGoal": "28800s",
+          "birthday": "1990-01-01",
+          "batteryRanOut": false,
+          "sleepRating": "SLEEP_RATING_SLEPT_WELL",
+          "deviceReference": {
+            "uuid": "00000000-0000-4000-8000-000000000001"
+          },
+          "sleepStateChanges": [
+            {
+              "offsetFromStart": "0s",
+              "newState": "SLEEP_STATE_WAKE"
+            },
+            {
+              "offsetFromStart": "90.500s",
+              "newState": "SLEEP_STATE_NON_REM2"
+            }
+          ]
+        },
+        "sleepCycles": [
+          {
+            "secondsFromSleepStart": 0,
+            "sleepDepthAtCycleStart": 1.2
+          }
+        ]
+      },
+      "sleepEvaluation": {
+        "sleepType": "SLEEP_TYPE_SLEEP_PLUS_STAGES",
+        "sleepSpan": "28800s",
+        "asleepDuration": "27000s",
+        "analysis": {
+          "efficiencyPercent": 93.5,
+          "continuityIndex": 4.1,
+          "continuityClass": 4
+        }
+      }
+    }
+  ]
+}

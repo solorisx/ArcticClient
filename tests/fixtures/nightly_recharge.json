@@ -1,0 +1,21 @@
+{
+  "nightlyRechargeResults": [
+    {
+      "created": "2026-03-02T18:31:05.120Z",
+      "modified": "2026-03-02T18:31:05.120Z",
+      "ansStatus": 2.5,
+      "recoveryIndicator": 5,
+      "sleepResultDate": "2026-03-02",
+      "hrvSamples": [
+        {
+          "startTime": "2026-03-01T23:30:00",
+          "sampleInterval": "300s",
+          "hrvValues": [
+            45.5,
+            47
+          ]
+        }
+      ]
+    }
+  ]
+}

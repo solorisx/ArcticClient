@@ -1,0 +1,16 @@
+# Changelog
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
+follows [Semantic Versioning](https://semver.org/) as described in
+[ADR 5](https://github.com/solorisx/ArcticClient/blob/main/docs/adr/0005-versioning.md).
+
+## [Unreleased]
+
+### Added
+
+- Asynchronous and synchronous clients for all 25 operations of the AccessLink Dynamic API v4.
+- OAuth 2.0 authorisation code flow, token refresh and token storage interface.
+- Automatic batching of date ranges.
+- Structured exceptions and configurable retries.
+- Support for the differences between Polar's documentation and the live API, as listed in
+  [API coverage](https://github.com/solorisx/ArcticClient/blob/main/docs/coverage.md).

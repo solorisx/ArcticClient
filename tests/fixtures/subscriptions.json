@@ -1,0 +1,23 @@
+{
+  "userSubscriptions": [
+    {
+      "subscriptionPlan": {
+        "subscriptionProduct": {
+          "subscriptionProductName": "synthetic",
+          "entitlements": [
+            {
+              "name": "test"
+            }
+          ]
+        },
+        "duration": "P1M",
+        "store": "GOOGLE_PLAY_STORE"
+      },
+      "status": "ACTIVE",
+      "purchasedAt": "2026-03-02T18:31:05.120Z",
+      "expiresAt": "2026-03-02T18:31:05.120Z",
+      "createdAt": "2026-03-02T18:31:05.120Z",
+      "modifiedAt": "2026-03-02T18:31:05.120Z"
+    }
+  ]
+}
