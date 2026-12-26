@@ -54,10 +54,18 @@ def test_state_mismatch(url: str, expected: str) -> None:
 
 
 def test_denied_authorization() -> None:
-    with pytest.raises(OAuthError) as caught:
+    with pytest.raises(OAuthError, match="access_denied") as caught:
         parse_authorization_response("/cb?error=access_denied&state=abc", expected_state="abc")
     assert caught.value.error == "access_denied"
     assert caught.value.status_code is None
+
+
+def test_unknown_callback_error_is_not_part_of_the_message() -> None:
+    url = "/cb?error=private&error_description=private&state=abc"
+    with pytest.raises(OAuthError) as caught:
+        parse_authorization_response(url, expected_state="abc")
+    assert caught.value.error == caught.value.description == "private"
+    assert "private" not in repr(caught.value)
 
 
 def test_missing_code() -> None:

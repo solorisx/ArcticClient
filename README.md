@@ -219,9 +219,11 @@ if they are zero or `false`. Responses with an unknown structure raise `Response
 ## Security and privacy
 
 - Tokens grant access to health data. Encrypt them at rest and never commit them.
-- The SDK stores nothing and logs only paths, status codes and delays. Tokens are not part of
-  `repr` or error messages. Response models *do* show their data in `repr`, and
-  `ResponseValidationError.payload` contains it, so take care what you log.
+- The SDK stores nothing and logs only paths, status codes and delays. Tokens and text sent by the
+  API are not part of `repr` or error messages. Response models *do* show their data in `repr`.
+- Some exception attributes contain unfiltered data from outside, so take care when you log them:
+  `APIError.api_message`, `OAuthError.error` and `.description`, and
+  `ResponseValidationError.payload`.
 - httpx itself logs request URLs, including dates, at level `INFO`.
 - By using the API you accept [Polar's API agreement](https://www.polar.com/en/legal/polar-api-agreement).
   Among other things, it requires you to obtain the user's consent, publish a privacy policy, name

@@ -129,6 +129,20 @@ async def test_oauth_error(respx_mock: respx.MockRouter) -> None:
     assert route.call_count == 1
 
 
+async def test_unknown_oauth_error_is_not_part_of_the_message(
+    respx_mock: respx.MockRouter,
+) -> None:
+    respx_mock.post(TOKEN_URL).respond(
+        400, json={"error": "bad code the-code", "error_description": "the-code"}
+    )
+    async with AsyncOAuthClient("id", "secret") as oauth:
+        with pytest.raises(OAuthError, match="status 400") as caught:
+            await oauth.exchange_code("the-code")
+    assert caught.value.error == "bad code the-code"
+    assert "the-code" not in str(caught.value)
+    assert "the-code" not in repr(caught.value)
+
+
 async def test_oauth_error_without_json(respx_mock: respx.MockRouter) -> None:
     route = respx_mock.post(TOKEN_URL).respond(503, text="unavailable")
     async with AsyncOAuthClient("id", "secret") as oauth:

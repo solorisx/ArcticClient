@@ -10,6 +10,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from arcticlink._http import describe_oauth_error
 from arcticlink.errors import (
     InvalidRequestError,
     OAuthError,
@@ -153,7 +154,7 @@ def parse_authorization_response(url: str, *, expected_state: str) -> str:
         raise StateMismatchError("The state of the authorisation response does not match")
     if error := query.get("error", [""])[0]:
         raise OAuthError(
-            f"Authorisation failed: {error}",
+            describe_oauth_error("Authorisation failed", error),
             error=error,
             description=query.get("error_description", [None])[0],
         )

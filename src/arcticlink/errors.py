@@ -1,7 +1,11 @@
 """Exceptions raised by the SDK.
 
-Every exception derives from :class:`AccessLinkError`. Messages never contain tokens, client
-secrets or user data from responses, but they do include the error message sent by the API.
+Every exception derives from :class:`AccessLinkError`. Messages contain neither tokens, client
+secrets nor text sent by a server, except for standard OAuth error codes. They are safe to log.
+
+The attributes ``payload``, ``api_message``, ``error`` and ``description`` hold what the server or
+redirect sent. Treat them as untrusted: they may contain personal data and are not escaped. The same
+applies to the ``errors()`` of a pydantic exception in ``__cause__``.
 """
 
 import datetime as dt
@@ -56,7 +60,8 @@ class APIError(AccessLinkError):
     Attributes:
         status_code: HTTP status code.
         path: Path of the operation.
-        api_message: Message sent by the API, if any.
+        api_message: Message sent by the API, if any. Untrusted, and therefore not part of the
+            exception's message.
 
     """
 
@@ -114,8 +119,10 @@ class OAuthError(AccessLinkError):
     """The authorisation server reported an error.
 
     Attributes:
-        error: OAuth error code such as ``invalid_grant``, if one was sent.
-        description: Human-readable description, if one was sent.
+        error: OAuth error code such as ``invalid_grant``, if one was sent. Untrusted, and only
+            part of the message if it is a standard code.
+        description: Human-readable description, if one was sent. Untrusted, and therefore not
+            part of the message.
         status_code: HTTP status code, or ``None`` if the error came from a redirect.
 
     """

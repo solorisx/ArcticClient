@@ -14,3 +14,10 @@ follows [Semantic Versioning](https://semver.org/) as described in
 - Structured exceptions and configurable retries.
 - Support for the differences between Polar's documentation and the live API, as listed in
   [API coverage](https://github.com/solorisx/ArcticClient/blob/main/docs/coverage.md).
+
+### Security
+
+- Exception messages no longer repeat text sent by the API or the authorisation server, which may
+  contain personal data. It is still available as `api_message`, `error` and `description`.
+- An access token with characters that do not fit into a header, such as a trailing line break, raises
+  `InvalidRequestError` instead of an exception that contains the token.

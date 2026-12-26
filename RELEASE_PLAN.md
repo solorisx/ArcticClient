@@ -36,10 +36,15 @@ pass and record the tests or PR beside it.
 
 ### 2. Authentication and privacy
 
-- [ ] **Review exception output privately.** Cover [HTTP errors](src/arcticlink/_http.py)
+- [x] **Review exception output privately.** Cover [HTTP errors](src/arcticlink/_http.py)
   and [OAuth errors](src/arcticlink/oauth.py) with synthetic data. Default exception text,
   repr and SDK logs must exclude sensitive values. Preserve status, path and useful
   structured diagnostics. Document which attributes may contain untrusted data.
+  *Done:* `test_api_message_is_only_an_attribute`,
+  `test_unexpected_keys_are_not_part_of_the_message`,
+  `test_token_that_does_not_fit_into_a_header` and
+  `test_unknown_oauth_error_is_not_part_of_the_message` in `tests/_async/`, and
+  `test_unknown_callback_error_is_not_part_of_the_message` in `tests/test_oauth.py`.
 - [ ] **Protect rotated tokens.** In [async auth](src/arcticlink/_async/auth.py), simulate
   cancellation during a delayed store write after a successful refresh. Verify that the
   replacement is saved under the existing lock with a bounded wait, cancellation propagates,
