@@ -45,53 +45,71 @@ with AccessLinkClient("ACCESS_TOKEN", user_agent="MyApp/1.0") as client:
 `end` is always exclusive. The asynchronous client works the same way:
 
 ```python
+import asyncio
+import datetime as dt
+
 from arcticlink import AsyncAccessLinkClient
 
-async with AsyncAccessLinkClient("ACCESS_TOKEN", user_agent="MyApp/1.0") as client:
-    sessions = await client.training_sessions.list(dt.date(2026, 1, 1), dt.date(2026, 2, 1))
+
+async def main() -> None:
+    async with AsyncAccessLinkClient("ACCESS_TOKEN", user_agent="MyApp/1.0") as client:
+        sessions = await client.training_sessions.list(dt.date(2026, 1, 1), dt.date(2026, 2, 1))
+        print(len(sessions))
+
+
+asyncio.run(main())
 ```
 
 It runs on asyncio and trio. The following examples use the synchronous client. For the
-asynchronous one, prefix the class names with `Async` and add `await`.
+asynchronous one, prefix the class names with `Async` and use `await`, `async with` and `async for`.
+
+`with` closes the connections of a client. Without it, call `close()`, or `aclose()` for the
+asynchronous client, when you are done. In the examples below, `client` is an open client.
 
 ## Authentication
 
 1. Create an API client at <https://admin.polaraccesslink.com> and register your redirect URL.
-2. Send the user to the authorisation URL.
+2. Send the user to the authorisation URL. Request a scope for each type of data you need, see
+   [API coverage](https://github.com/solorisx/ArcticClient/blob/main/docs/coverage.md).
 3. Exchange the code from the redirect for a token.
 
 ```python
-from arcticlink import (
-    OAuthClient,
-    Scope,
-    generate_state,
-    parse_authorization_response,
-)
+from arcticlink import OAuthClient, Scope, generate_state, parse_authorization_response
 
-oauth = OAuthClient(CLIENT_ID, CLIENT_SECRET, redirect_uri="https://example.com/callback")
+with OAuthClient(CLIENT_ID, CLIENT_SECRET, redirect_uri=REDIRECT_URI) as oauth:
+    # When the user starts the login:
+    state = generate_state()  # keep it in the user's session
+    url = oauth.authorization_url(
+        [Scope.PROFILE_READ, Scope.TRAINING_SESSIONS_READ, Scope.SPORTS_READ], state=state
+    )
 
-# When the user starts the login:
-state = generate_state()  # keep it in the user's session
-url = oauth.authorization_url([Scope.TRAINING_SESSIONS_READ, Scope.SPORTS_READ], state=state)
-
-# When the user returns to the redirect URL:
-code = parse_authorization_response(request_url, expected_state=state)
-token = oauth.exchange_code(code)
+    # When the user returns to the redirect URL:
+    code = parse_authorization_response(request_url, expected_state=state)
+    token = oauth.exchange_code(code)
 ```
 
-Access tokens expire, currently after one hour. `TokenManager` refreshes them and saves the result:
+`token` is a `Token` object. Pass its `access_token` to `AccessLinkClient`, or better a
+`TokenManager`:
 
 ```python
-from arcticlink import AccessLinkClient, InMemoryTokenStore, TokenManager
+from arcticlink import AccessLinkClient, InMemoryTokenStore, OAuthClient, TokenManager
 
 store = InMemoryTokenStore(token)
-with AccessLinkClient(TokenManager(oauth, store)) as client:
-    account = client.account.get()
+with (
+    OAuthClient(CLIENT_ID, CLIENT_SECRET) as oauth,
+    AccessLinkClient(TokenManager(oauth, store)) as client,
+):
+    account = client.account.get()  # needs Scope.PROFILE_READ
 ```
+
+Access tokens expire, currently after one hour. `TokenManager` refreshes them and saves the result.
 
 To persist tokens, write a class with `load` and `save`. There is one store per user:
 
 ```python
+from arcticlink import Token
+
+
 class DatabaseTokenStore:
     def __init__(self, user_id: str) -> None:
         self.user_id = user_id
@@ -112,6 +130,8 @@ example with a database lock. `TokenUnavailableError` means that the user has to
 The API returns basic session data by default. Request *features* to get more:
 
 ```python
+import datetime as dt
+
 from arcticlink import TrainingSessionFeature as Feature
 from arcticlink.models import SampleType
 
@@ -132,6 +152,8 @@ With features, the API only accepts **one day per request**. The SDK splits long
 year costs 365 requests. For long ranges, use `iterate`, which yields sessions as they arrive:
 
 ```python
+from arcticlink import TrainingSessionFeature as Feature
+
 for session in client.training_sessions.iterate(start, end, features=[Feature.LAPS]):
     save(session)
 ```
@@ -145,6 +167,10 @@ names = {sport.id.id: sport.name for sport in client.sports.list() if sport.id}
 ## GPS routes
 
 ```python
+import datetime as dt
+
+from arcticlink import TrainingSessionFeature as Feature
+
 sessions = client.training_sessions.list(day, next_day, features=[Feature.ROUTES])
 for session in sessions:
     for exercise in session.exercises:
@@ -184,16 +210,20 @@ for favorite in client.training_targets.favorites():
 | `ResponseValidationError` | Unexpected response; the raw data is in `payload` |
 | `OAuthError`, `StateMismatchError`, `TokenUnavailableError` | Authentication flow |
 
-All of them derive from `AccessLinkError`; those with a status code derive from `APIError`.
+All of them derive from `AccessLinkError`. Those for a specific status of a data request (400 to 5xx)
+also derive from `APIError`. The three exceptions of the authentication flow do not, although
+`OAuthError` has a `status_code` if the token endpoint answered with an error.
 
 Connection failures, timeouts and statuses 500, 502, 503 and 504 are retried twice with
 exponential backoff and jitter. `Retry-After` is respected up to 60 seconds. Token requests are
 never retried.
 
 ```python
-from arcticlink import RetryPolicy
+from arcticlink import AccessLinkClient, RetryPolicy
 
-client = AccessLinkClient(token, timeout=10, retry=RetryPolicy(max_retries=4))
+retry = RetryPolicy(max_retries=4)
+with AccessLinkClient(token.access_token, timeout=10, retry=retry) as client:
+    sports = client.sports.list()
 ```
 
 **Rate limits.** Polar allows 3,000 requests per 15 minutes and 100,000 per 24 hours for each
@@ -203,11 +233,18 @@ other processes, so spread large imports yourself.
 
 ## Custom HTTP client
 
-Pass an `httpx` client to share connections between users, use a proxy or mock the API in tests:
+Pass an `httpx` client to share connections between users, use a proxy or mock the API in tests.
+The SDK does not close it:
 
 ```python
+import httpx
+
+from arcticlink import AccessLinkClient
+
 transport = httpx.MockTransport(lambda request: httpx.Response(200, json={"sports": []}))
-client = AccessLinkClient("token", http_client=httpx.Client(transport=transport))
+with httpx.Client(transport=transport) as http_client:
+    client = AccessLinkClient("token", http_client=http_client)
+    assert client.sports.list() == []
 ```
 
 ## Compatibility with API changes

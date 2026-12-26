@@ -84,10 +84,11 @@ pass and record the tests or PR beside it.
 
 ### 4. Developer experience
 
-- [ ] **Fix the quick start and examples.** In [README.md](README.md), request the scope
+- [x] **Fix the quick start and examples.** In [README.md](README.md), request the scope
   used by the account example, pass a token string or provider to the data client,
   add missing imports, close HTTP clients and correct the OAuth exception hierarchy.
   Exercise the examples against a mock transport with no real credentials.
+  *Done:* `tests/test_readme.py` runs every example of the README on its own.
 - [ ] **Expose fields and enum members in the reference.** In [mkdocs.yml](mkdocs.yml),
   try `show_if_no_docstring: true` under the Python handler's options. Replace literal
   Sphinx roles with supported Markdown references. Build the site and verify representative
