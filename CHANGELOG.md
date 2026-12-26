@@ -6,6 +6,8 @@ follows [Semantic Versioning](https://semver.org/) as described in
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-26
+
 ### Added
 
 - Asynchronous and synchronous clients for all 25 operations of the AccessLink Dynamic API v4.
@@ -37,3 +39,6 @@ follows [Semantic Versioning](https://semver.org/) as described in
 - An access token with characters that do not fit into a header, such as a trailing line break, raises
   `InvalidRequestError` instead of an exception that contains the token.
 - `parse_authorization_response` rejects redirects with repeated or conflicting parameters.
+
+[Unreleased]: https://github.com/solorisx/arcticlink/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/solorisx/arcticlink/releases/tag/v0.1.0
