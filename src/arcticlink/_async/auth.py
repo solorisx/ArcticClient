@@ -136,9 +136,10 @@ class AsyncOAuthClient:
         """Return the URL to which the user has to be redirected to grant access.
 
         Args:
-            scopes: Requested scopes, see :class:`~arcticlink.Scope`.
-            state: Value from :func:`~arcticlink.generate_state`. Remember it and
-                pass it to :func:`~arcticlink.parse_authorization_response`.
+            scopes: Requested scopes, see [`Scope`][arcticlink.oauth.Scope].
+            state: Value from [`generate_state`][arcticlink.oauth.generate_state]. Remember it and
+                pass it to
+                [`parse_authorization_response`][arcticlink.oauth.parse_authorization_response].
 
         """
         return build_authorization_url(

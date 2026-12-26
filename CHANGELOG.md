@@ -27,6 +27,7 @@ follows [Semantic Versioning](https://semver.org/) as described in
 - `model_validate_json` restores the output of `model_dump_json` for all responses. NaN and infinite
   values are written as strings such as `"NaN"` instead of `null`.
 - The examples in the README are complete, close their HTTP clients and are tested.
+- The reference lists all model fields, scopes, features and other enum members.
 
 ### Security
 

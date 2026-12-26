@@ -8,7 +8,7 @@ from enum import StrEnum
 
 
 class TrainingSessionFeature(StrEnum):
-    """Features of :meth:`training_sessions.list`."""
+    """Features of [`training_sessions.list`][arcticlink._async.resources.AsyncTrainingSessions.list]."""  # noqa: E501
 
     SAMPLES = "samples"
     TEST_RESULTS = "test-results"
@@ -25,7 +25,7 @@ class TrainingSessionFeature(StrEnum):
 
 
 class ActivityFeature(StrEnum):
-    """Features of :meth:`activity.list`."""
+    """Features of [`activity.list`][arcticlink._async.resources.AsyncActivity.list]."""
 
     SAMPLES = "samples"
     ACTIVITY_TARGET = "activity-target"
@@ -33,7 +33,7 @@ class ActivityFeature(StrEnum):
 
 
 class CalendarFeature(StrEnum):
-    """Entry types of :meth:`calendar.list`."""
+    """Entry types of [`calendar.list`][arcticlink._async.resources.AsyncCalendar.list]."""
 
     NOTES = "notes"
     FEELING = "feeling"
@@ -44,13 +44,13 @@ class CalendarFeature(StrEnum):
 
 
 class UserTestFeature(StrEnum):
-    """Features of :meth:`tests.list`."""
+    """Features of [`tests.list`][arcticlink._async.resources.AsyncUserTests.list]."""
 
     SAMPLES = "samples"
 
 
 class SleepFeature(StrEnum):
-    """Features of :meth:`sleep.list`."""
+    """Features of [`sleep.list`][arcticlink._async.resources.AsyncSleep.list]."""
 
     SLEEP_RESULT = "sleep-result"
     ORIGINAL_SLEEP_RESULT = "original-sleep-result"
@@ -59,12 +59,12 @@ class SleepFeature(StrEnum):
 
 
 class PpiFeature(StrEnum):
-    """Features of :meth:`ppi.list`."""
+    """Features of [`ppi.list`][arcticlink._async.resources.AsyncPpi.list]."""
 
     SAMPLES = "samples"
 
 
 class NightlyRechargeFeature(StrEnum):
-    """Features of :meth:`nightly_recharge.list`."""
+    """Features of [`nightly_recharge.list`][arcticlink._async.resources.AsyncNightlyRecharge.list]."""  # noqa: E501
 
     SAMPLES = "samples"

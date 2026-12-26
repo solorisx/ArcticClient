@@ -1,6 +1,6 @@
 """Exceptions raised by the SDK.
 
-Every exception derives from :class:`AccessLinkError`. Messages contain neither tokens, client
+Every exception derives from [`AccessLinkError`][]. Messages contain neither tokens, client
 secrets nor text sent by a server, except for standard OAuth error codes. They are safe to log.
 
 The attributes ``payload``, ``api_message``, ``error`` and ``description`` hold what the server or

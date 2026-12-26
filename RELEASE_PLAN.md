@@ -89,12 +89,13 @@ pass and record the tests or PR beside it.
   add missing imports, close HTTP clients and correct the OAuth exception hierarchy.
   Exercise the examples against a mock transport with no real credentials.
   *Done:* `tests/test_readme.py` runs every example of the README on its own.
-- [ ] **Expose fields and enum members in the reference.** In [mkdocs.yml](mkdocs.yml),
+- [x] **Expose fields and enum members in the reference.** In [mkdocs.yml](mkdocs.yml),
   try `show_if_no_docstring: true` under the Python handler's options. Replace literal
   Sphinx roles with supported Markdown references. Build the site and verify representative
   model fields, scopes and feature names in the HTML. At the reviewed commit the expected
   totals are 983 fields, 17 scopes and 28 feature members. Derive future checks from the
   models so additions do not break a fixed count.
+  *Done:* `scripts/check_docs.py`, which the `docs` job of CI runs.
 
 ## Verification
 
@@ -107,6 +108,7 @@ uv run --locked ruff check
 uv run --locked pyright
 uv run --locked pytest -m "not live" --cov
 uv run --locked --group docs mkdocs build --strict
+uv run --locked python scripts/check_docs.py site
 uv build
 uvx twine check --strict dist/*
 ```

@@ -43,7 +43,7 @@ class AsyncTrainingSessions(_AsyncResource):
     ) -> AsyncGenerator[m.TrainingSession, None]:
         """Yield training sessions as they are loaded.
 
-        Same as :meth:`list`, but keeps only one batch in memory and lets you stop early. If you
+        Same as [`list`][], but keeps only one batch in memory and lets you stop early. If you
         do, close the generator, for example with ``contextlib.aclosing``.
         """
         requested = _check_features(f.TrainingSessionFeature, features)
@@ -103,7 +103,7 @@ class AsyncActivity(_AsyncResource):
     async def iterate(
         self, start: dt.date, end: dt.date, *, features: Iterable[f.ActivityFeature] = ()
     ) -> AsyncGenerator[m.ActivityDay, None]:
-        """Yield activity days as they are loaded. See :meth:`list`."""
+        """Yield activity days as they are loaded. See [`list`][]."""
         requested = _check_features(f.ActivityFeature, features)
         for params in window_params(ops.ACTIVITY.range_limit, start, end, requested):
             page = await self._session.get(ops.ACTIVITY, params)
@@ -134,7 +134,7 @@ class AsyncCalendar(_AsyncResource):
     async def iterate(
         self, start: dt.date, end: dt.date, *, features: Iterable[f.CalendarFeature] = ()
     ) -> AsyncGenerator[m.CalendarEntry, None]:
-        """Yield calendar entries as they are loaded. See :meth:`list`."""
+        """Yield calendar entries as they are loaded. See [`list`][]."""
         requested = _check_features(f.CalendarFeature, features)
         for params in window_params(ops.CALENDAR.range_limit, start, end, requested):
             page = await self._session.get(ops.CALENDAR, params)
@@ -164,7 +164,7 @@ class AsyncUserTests(_AsyncResource):
     async def iterate(
         self, start: dt.date, end: dt.date, *, features: Iterable[f.UserTestFeature] = ()
     ) -> AsyncGenerator[m.UserTest, None]:
-        """Yield test results as they are loaded. See :meth:`list`."""
+        """Yield test results as they are loaded. See [`list`][]."""
         requested = _check_features(f.UserTestFeature, features)
         for params in window_params(ops.USER_TESTS.range_limit, start, end, requested):
             page = await self._session.get(ops.USER_TESTS, params)
@@ -194,7 +194,7 @@ class AsyncSleep(_AsyncResource):
     async def iterate(
         self, start: dt.date, end: dt.date, *, features: Iterable[f.SleepFeature] = ()
     ) -> AsyncGenerator[m.NightSleep, None]:
-        """Yield nights as they are loaded. See :meth:`list`."""
+        """Yield nights as they are loaded. See [`list`][]."""
         requested = _check_features(f.SleepFeature, features)
         for params in window_params(ops.SLEEPS.range_limit, start, end, requested):
             page = await self._session.get(ops.SLEEPS, params)
@@ -241,7 +241,7 @@ class AsyncNightlyRecharge(_AsyncResource):
     async def iterate(
         self, start: dt.date, end: dt.date, *, features: Iterable[f.NightlyRechargeFeature] = ()
     ) -> AsyncGenerator[m.NightlyRecharge, None]:
-        """Yield results as they are loaded. See :meth:`list`."""
+        """Yield results as they are loaded. See [`list`][]."""
         requested = _check_features(f.NightlyRechargeFeature, features)
         for params in window_params(ops.NIGHTLY_RECHARGE.range_limit, start, end, requested):
             page = await self._session.get(ops.NIGHTLY_RECHARGE, params)
@@ -271,7 +271,7 @@ class AsyncContinuousSamples(_AsyncResource):
     async def iterate_heart_rate(
         self, start: dt.date, end: dt.date
     ) -> AsyncGenerator[m.DailyHeartRateSamples, None]:
-        """Yield heart rate samples as they are loaded. See :meth:`heart_rate`."""
+        """Yield heart rate samples as they are loaded. See [`heart_rate`][]."""
         limit = ops.CONTINUOUS_SAMPLES.range_limit
         for params in window_params(limit, start, end, ["heart-rate-samples"]):
             page = await self._session.get(ops.CONTINUOUS_SAMPLES, params)
@@ -298,7 +298,7 @@ class AsyncPpi(_AsyncResource):
     async def iterate(
         self, start: dt.date, end: dt.date, *, features: Iterable[f.PpiFeature] = ()
     ) -> AsyncGenerator[m.DailyPpiSamples, None]:
-        """Yield days as they are loaded. See :meth:`list`."""
+        """Yield days as they are loaded. See [`list`][]."""
         requested = _check_features(f.PpiFeature, features)
         for params in window_params(ops.PPI_SAMPLES.range_limit, start, end, requested):
             page = await self._session.get(ops.PPI_SAMPLES, params)

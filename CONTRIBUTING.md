@@ -44,6 +44,13 @@ POLAR_ACCESS_TOKEN=... POLAR_LIVE_DATE=2026-03-02 uv run pytest tests/live
 uv run --group docs mkdocs serve
 ```
 
+`scripts/check_docs.py` verifies that the built site describes every field and enum member:
+
+```shell
+uv run --group docs mkdocs build
+uv run python scripts/check_docs.py site
+```
+
 ## Releasing
 
 1. Set the version in `pyproject.toml`, run `uv lock` and date the changelog entry.
