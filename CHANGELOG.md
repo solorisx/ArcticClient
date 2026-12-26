@@ -15,6 +15,11 @@ follows [Semantic Versioning](https://semver.org/) as described in
 - Support for the differences between Polar's documentation and the live API, as listed in
   [API coverage](https://github.com/solorisx/ArcticClient/blob/main/docs/coverage.md).
 
+### Fixed
+
+- A refreshed token is saved even if the task is cancelled in the meantime. Saving may take up to 30
+  seconds; after that, `TimeoutError` is raised.
+
 ### Security
 
 - Exception messages no longer repeat text sent by the API or the authorisation server, which may

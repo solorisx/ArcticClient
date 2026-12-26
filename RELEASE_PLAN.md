@@ -45,11 +45,12 @@ pass and record the tests or PR beside it.
   `test_token_that_does_not_fit_into_a_header` and
   `test_unknown_oauth_error_is_not_part_of_the_message` in `tests/_async/`, and
   `test_unknown_callback_error_is_not_part_of_the_message` in `tests/test_oauth.py`.
-- [ ] **Protect rotated tokens.** In [async auth](src/arcticlink/_async/auth.py), simulate
+- [x] **Protect rotated tokens.** In [async auth](src/arcticlink/_async/auth.py), simulate
   cancellation during a delayed store write after a successful refresh. Verify that the
   replacement is saved under the existing lock with a bounded wait, cancellation propagates,
   and a failed save is observable. Preserve single-refresh behavior and never retry a token POST.
   Cover asyncio and Trio, and keep the sync generator working.
+  *Done:* `tests/test_token_save.py`, including cancellation by asyncio itself.
 - [ ] **Validate token and callback inputs.** In [oauth.py](src/arcticlink/oauth.py),
   handle naive expirations during validation, reject conflicting or duplicate callback
   parameters, and reject unsupported token types before making a data request. Test

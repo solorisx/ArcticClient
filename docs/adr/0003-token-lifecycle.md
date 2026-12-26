@@ -16,6 +16,11 @@ whether the refresh token changes, or whether the old one stays valid.
   prevents parallel refreshes. The store is read every time, so tokens refreshed by other processes
   are used.
 - Every refreshed token is assumed to replace the old one and is saved immediately.
+- Cancellation does not interrupt saving, as this would lose the only valid token. The asynchronous
+  manager finishes saving under the lock, for at most 30 seconds, and is cancelled afterwards.
+  Errors raised by `save` take precedence over the cancellation. asyncio can cancel a task despite a
+  shielded cancel scope of anyio. In this case, `save` is repeated, which is safe because it replaces
+  the token.
 - Token requests are not retried, because the first attempt may have consumed the code or token.
 - `state` is mandatory, although Polar treats it as optional, because omitting it allows CSRF.
 - **Authlib is not used.** The flow consists of two form posts. Authlib would add dependencies,
@@ -26,3 +31,4 @@ whether the refresh token changes, or whether the old one stays valid.
 
 - Locking between processes is up to the store or application.
 - If `save` fails after a refresh, the new token is lost and the user may have to authorise again.
+- The same applies if a token request is cancelled or fails before its response has arrived.

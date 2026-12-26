@@ -9,6 +9,7 @@ import anyio
 import httpx
 
 from arcticlink import _http
+from arcticlink._cancellation import save_completely
 from arcticlink.errors import (
     InvalidRequestError,
     OAuthError,
@@ -38,7 +39,11 @@ class AsyncTokenStore(Protocol):
         ...
 
     async def save(self, token: Token) -> None:
-        """Replace the stored token."""
+        """Replace the stored token.
+
+        The asynchronous token manager waits at most 30 seconds. It may repeat the call with the
+        same token if its task is cancelled in the meantime.
+        """
         ...
 
 
@@ -259,5 +264,5 @@ class AsyncTokenManager:
             if exc.error == "invalid_grant":
                 raise TokenUnavailableError("The refresh token is no longer valid") from exc
             raise
-        await self._store.save(refreshed)
+        await save_completely(self._store.save, refreshed)
         return refreshed

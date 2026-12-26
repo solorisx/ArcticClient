@@ -39,7 +39,11 @@ class TokenStore(Protocol):
         ...
 
     def save(self, token: Token) -> None:
-        """Replace the stored token."""
+        """Replace the stored token.
+
+        The asynchronous token manager waits at most 30 seconds. It may repeat the call with the
+        same token if its task is cancelled in the meantime.
+        """
         ...
 
 
